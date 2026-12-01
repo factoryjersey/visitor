@@ -18,8 +18,8 @@ Winter 2026/27 went to print on 27 November 2026. This is what to carry into the
 ## Carried over: not fixed in 26_4
 - **Island Rib Voyages:** booked a double banner that didn't run. Last edition it was at the foot of "On demand on the water" (Summer 2026, p115). Make good next time.
 - **Grosnez Castle** prints Mont Orgueil's number (853292). Use Jersey Heritage's 633300 or none.
-- **NYE Gala Dinner:** the copy was about The Savoy but the venue block said Pomme d'Or. Check that the listing's venue is right in guide.je.
-- **Jersey Heritage prices** on the Visit pages were last year's; guide.je takes prices from Visit Jersey. Add a price override if they stay wrong.
+- ~~NYE Gala Dinner~~ done 27 Nov: Visit Jersey moved the listing from The Savoy to the Pomme d'Or; copy, venue and phone now agree.
+- ~~Jersey Heritage prices~~ done 1 Dec: venues now take a staff-set print price (In the guide form); the eight Jersey Heritage sites carry their 2026 prices from jerseyheritage.org.
 - **Facts on Be a Local:** Jersey a "member of the EEC" (it never was); "Prince of Orange William V" for the 1779 attempt (it was Nassau-Siegen, at St. Ouen's Bay); the population figure is the 2021 census.
 - **Get Set:** the ports phone 446000 is the airport's; the taxi URL ends ".co"; the Ryde box is printed twice.
 - **Eat:** The Loft, Cultura and Tallow each appear twice; Casa Paco printed Tavola's number; Botana has two different phones; Cafe Spice is tagged PORTUGUESE.
@@ -27,7 +27,7 @@ Winter 2026/27 went to print on 27 November 2026. This is what to carry into the
 - **Maps:** "Groznez", "Jersey Sea Sports Centre" (Sport), Valley Adventure Centre named two ways, "Quétival" (Quétivel), "Corbiere" without its accent; restaurant callout 1 is Indigo's but key 1 is Azure.
 - **Tours index and Do directory** give different numbers for the same providers (AA 881111 / 881113, LQ, LMGC, AquaSplash, LJ). Both should come from guide.je.
 - **Page count:** 134 pages isn't a multiple of 4. Check the imposition.
-- **Do activities:** none has a picture in guide.je yet.
-- **New this season:** no places were marked new this season in guide.je, so the section was empty.
+- **Do activities:** 11 of 16 now have a provider's picture (27 Nov); fly a kite, SUP, blokarting, horse riding and yoga still need one.
+- **New this season:** 10 places marked for Spring 2027 (27 Nov) from those new to the feed since August; review the picks. Jersey Gaming Hub has no picture.
 
 Full detail: `docs/print/outstanding_draft5.md`, `docs/print/changes_vjvg_26_4.md`, `docs/print/vjvg_26_4_fixes.pdf`.
