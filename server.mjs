@@ -72,6 +72,34 @@ const MAX_RENDERS = 4;
 let rendering = 0;
 const kept = new Map(); // key -> { at, status, headers, body } and/or { pending: Promise }
 
+/*
+ * Only values the pages act on count towards a copy's address: a date pick
+ * they know, real dates within the guide's reach, a kind of event the site
+ * has. The floods of December 2026 asked for What's On with made-up values
+ * (a new one each time, so no copy was ever to hand); a made-up value is
+ * dropped, as the page itself would ignore it, and they all share a copy.
+ */
+const WHEN = new Set(['today', 'tomorrow', 'weekend', 'week', 'month', 'dates']);
+const EVENT_KINDS = new Set(['Arts & cultural', 'Business & networking', 'Charity', 'Family friendly', 'Festivals', 'Food & drink', 'Health & wellbeing', 'History & Heritage', 'Markets & fairs', 'Music', 'Nightlife', 'Outdoor', 'Participant', 'Professional & training', 'Seasonal', 'Spectator', 'Sports', 'Talks & learning']);
+const DAY_MS = 86_400_000;
+const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
+/** A day the guide could list: from yesterday to two years ahead. */
+const reachable = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && d >= isoDay(Date.now() - DAY_MS) && d <= isoDay(Date.now() + 730 * DAY_MS);
+export const VALID = {
+  when: (v) => WHEN.has(v),
+  from: reachable,
+  to: reachable,
+  month: (v) => /^\d{4}-\d{2}$/.test(v) && v >= isoDay(Date.now()).slice(0, 7) && reachable(`${v}-01`),
+  ongoing: (v) => v === '1',
+  q: (v) => v.length <= 60,
+  venue: (v) => /^[a-z0-9][a-z0-9-]{0,79}$/.test(v),
+  type: (v) => EVENT_KINDS.has(v),
+  kind: (v) => /^[a-z-]{1,30}$/.test(v),
+  cat: (v) => /^[a-z-]{1,30}$/.test(v),
+};
+/** A search word as the page reads it: extra spaces do not make a new copy. */
+const tidy = (name, v) => (name === 'q' ? v.trim().replace(/\s+/g, ' ') : v.trim());
+
 export function shareable(req) {
   if (req.method !== 'GET' || req.headers['x-guide-render']) return null;
   const url = req.url ?? '/';
@@ -82,7 +110,14 @@ export function shareable(req) {
   if (/(?:^|;\s*)sb-[^=]*=/.test(req.headers.cookie ?? '')) return null;
   const given = new URLSearchParams(q === -1 ? '' : url.slice(q + 1));
   const keep = new URLSearchParams();
-  for (const name of PARAMS[path]) for (const v of given.getAll(name).slice(0, 4)) if (v && v.length <= 80) keep.append(name, v);
+  for (const name of PARAMS[path]) {
+    for (const raw of given.getAll(name).slice(0, 4)) {
+      const v = tidy(name, raw);
+      if (v && v.length <= 80 && VALID[name](v)) keep.append(name, v);
+    }
+  }
+  // A date pick stands for its own dates: dates beside it are not read.
+  if (keep.has('when') && keep.get('when') !== 'dates') { keep.delete('from'); keep.delete('to'); keep.delete('month'); }
   keep.sort();
   const rest = keep.toString();
   return rest ? `${path}?${rest}` : path;
@@ -178,11 +213,17 @@ createServer((req, res) => {
     if (Date.now() - entry.at >= KEEP_MS && !entry.pending) refresh(key, req);
     return;
   }
-  // None yet: one render for everyone waiting; if it fails, a quick "try again" rather than a render each.
+  // None yet: one render for everyone waiting. If the server is too busy to render it, the plain page
+  // (always kept) rather than an error: a flood of new addresses then costs nothing, and a visitor
+  // sees What's On, unfiltered, instead of "busy". Only with nothing at all to hand, "try again".
   (entry?.pending ?? refresh(key, req)).then(() => {
     const fresh = kept.get(key);
+    const plain = kept.get(key.split('?')[0]);
     if (fresh?.body) serveKept(fresh, res);
-    else {
+    else if (plain?.body) {
+      res.writeHead(plain.status, { ...plain.headers, 'x-guide-shared': 'plain', 'cache-control': 'no-store' });
+      res.end(plain.body);
+    } else {
       res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '20', 'cache-control': 'no-store' });
       res.end('guide.je is busy: please try again in a moment.');
     }
