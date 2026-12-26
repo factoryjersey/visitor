@@ -8,7 +8,7 @@ import type { Proof } from '@/lib/db/schema';
 import { webImage } from '@/lib/domain/images';
 import { hoursText, type WeekHours } from '@/lib/domain/opening';
 import { openMonthsText } from '@/lib/domain/format';
-import { deadlineText, linkWorks } from '@/lib/domain/proof';
+import { RECIPIENT_GROUPS, deadlineText, linkWorks, type RecipientGroup } from '@/lib/domain/proof';
 import { emailEnabled } from '@/lib/email/send';
 import { artworkDownloadUrl } from '@/lib/images/artwork';
 import { one, type SearchParams } from '@/lib/params';
@@ -65,7 +65,9 @@ function shown(k: string, v: unknown): string {
   return typeof v === 'string' && v ? v : '–';
 }
 
-const SIZE: Record<string, string> = { listing: 'Listing box (⅛ page)', full: 'Full page', 'three-quarters': '¾ page', half: '½ page', quarter: '¼ page', highlight: 'Highlight page' };
+const SIZE: Record<string, string> = { listing: 'Listing box (⅛ page)', full: 'Full page', 'three-quarters': '¾ page', half: '½ page', quarter: '¼ page', free: 'Free listing', highlight: 'Highlight page' };
+
+const GROUP: Record<RecipientGroup, string> = { booked: 'Space booked', client: 'Other clients', free: 'Free listings', highlight: 'Highlighted events' };
 
 /** A client's changes beside what the entry says now: take them (the words as left in the box), or turn them down. */
 async function Review({ r }: { r: Recipient }) {
@@ -134,7 +136,8 @@ async function Review({ r }: { r: Recipient }) {
 }
 
 /**
- * Editorial proofs for an edition: who has booked space, what has gone to
+ * Editorial proofs for an edition: everyone in the guide, by whether they
+ * have booked space in it, are a client, or have a free listing, what has gone to
  * them and what has come back. On the artwork deadline, send each their
  * entry by a link of their own; remind those who have not answered; take
  * or turn down the changes they send.
@@ -149,6 +152,7 @@ export default async function Proofs({ searchParams }: { searchParams: SearchPar
   const waiting = sent.filter((r) => r.proof!.status === 'sent' || r.proof!.status === 'opened').length;
   const toReview = sent.filter((r) => r.proof!.status === 'changes');
   const deadline = sent[0]?.proof?.deadline ?? '';
+  const groups = RECIPIENT_GROUPS.map((key) => ({ key, label: GROUP[key], rows: recipients.filter((r) => r.group === key) })).filter((g) => g.rows.length);
   // Venues asking for more room, having seen their entry at that size: to follow up with a price.
   const asks = await db
     .select({ id: spaceRequests.id, edition: spaceRequests.edition, size: spaceRequests.size, email: spaceRequests.email, note: spaceRequests.note, createdAt: spaceRequests.createdAt, venue: places.name, slug: places.slug })
@@ -162,7 +166,7 @@ export default async function Proofs({ searchParams }: { searchParams: SearchPar
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-semibold">Editorial proofs</h1>
-          <p className="text-sm text-stone-500">Clients with booked space, and highlighted events, check their entry by a link of their own and sign it off or send changes.</p>
+          <p className="text-sm text-stone-500">Everyone in the guide can check their entry by a link of their own and sign it off or send changes. Send to clients with space booked, other clients or free listings, as you choose.</p>
         </div>
         <nav className="flex flex-wrap gap-2 text-sm">
           {all.filter((e) => e.window.to >= today).slice(0, 4).map((e) => (
@@ -173,7 +177,7 @@ export default async function Proofs({ searchParams }: { searchParams: SearchPar
 
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-6">
         {[
-          ['Owed a proof', recipients.length],
+          ['Space booked', recipients.filter((r) => r.group === 'booked').length],
           ['Sent', sent.length],
           ['Waiting', waiting],
           ['Signed off', sent.filter((r) => r.proof!.status === 'approved' || r.proof!.status === 'accepted').length],
@@ -219,32 +223,37 @@ export default async function Proofs({ searchParams }: { searchParams: SearchPar
         </div>
         {!emailEnabled() && <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">Email is not set up here: sending gives you each link to pass on yourself.</p>}
         {recipients.length === 0 ? (
-          <p className="rounded bg-white p-6 text-sm text-stone-500 ring-1 ring-stone-200">Nobody has booked space in {edition} yet. Set a venue&apos;s space for the edition on its page.</p>
+          <p className="rounded bg-white p-6 text-sm text-stone-500 ring-1 ring-stone-200">Nobody is in the guide yet.</p>
         ) : (
-          <ProofSendForm edition={edition} deadline={deadline}>
-            <div className="overflow-x-auto rounded bg-white ring-1 ring-stone-200">
-              <table className="w-full text-sm">
-                <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
-                  <tr><th className="p-2">Send</th><th className="p-2">Entry</th><th className="p-2">Space</th><th className="p-2">Email</th><th className="p-2">Where it stands</th><th className="p-2">Artwork</th></tr>
-                </thead>
-                <tbody>
-                  {recipients.map((r) => {
-                    const key = `${r.kind}:${r.listingId}`;
-                    return (
-                      <tr key={key} className="border-t border-stone-100 align-middle">
-                        <td className="p-2"><input type="checkbox" name="pick" value={key} defaultChecked={false} aria-label={`Send to ${r.name}`} /></td>
-                        <td className="p-2 font-medium">{r.name}<input type="hidden" name={`name:${key}`} value={r.name} /></td>
-                        <td className="p-2 text-stone-600">{SIZE[r.size] ?? r.size}</td>
-                        <td className="p-2"><input type="email" name={`email:${key}`} defaultValue={r.proof?.email ?? r.email ?? ''} placeholder="Add an email" className="w-56 rounded border border-stone-300 px-2 py-1" /></td>
-                        <td className="p-2"><Status p={r.proof} />{r.proof && <span className="ml-2 text-xs text-stone-500">reply by {deadlineText(r.proof.deadline)}</span>}</td>
-                        <td className="p-2 text-sm"><Artwork p={r.proof} /></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <p className="text-xs text-stone-500">Nobody is ticked to start with: tick who to send to, or select all. Ticking someone already sent sends them a fresh link (their first one keeps working). Links work until a week after the deadline.</p>
+          <ProofSendForm edition={edition} deadline={deadline} groups={groups.map(({ key, label }) => ({ key, label }))}>
+            {groups.map((g) => (
+              <details key={g.key} open={g.key !== 'free'}>
+                <summary className="cursor-pointer py-1 font-medium">{g.label} <span className="text-sm font-normal text-stone-500">{g.rows.length}{g.rows.some((r) => !r.email && !r.proof) && `, ${g.rows.filter((r) => !r.email && !r.proof).length} without an email`}</span></summary>
+                <div className="overflow-x-auto rounded bg-white ring-1 ring-stone-200">
+                  <table className="w-full text-sm">
+                    <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+                      <tr><th className="p-2">Send</th><th className="p-2">Entry</th><th className="p-2">Space</th><th className="p-2">Email</th><th className="p-2">Where it stands</th><th className="p-2">Artwork</th></tr>
+                    </thead>
+                    <tbody>
+                      {g.rows.map((r) => {
+                        const key = `${r.kind}:${r.listingId}`;
+                        return (
+                          <tr key={key} className="border-t border-stone-100 align-middle">
+                            <td className="p-2"><input type="checkbox" name="pick" value={key} data-group={g.key} data-sent={r.proof ? '1' : undefined} defaultChecked={false} aria-label={`Send to ${r.name}`} /></td>
+                            <td className="p-2 font-medium">{r.name}<input type="hidden" name={`name:${key}`} value={r.name} /></td>
+                            <td className="p-2 text-stone-600">{SIZE[r.size] ?? r.size}</td>
+                            <td className="p-2"><input type="email" name={`email:${key}`} defaultValue={r.proof?.email ?? r.email ?? ''} placeholder="Add an email" className="w-56 rounded border border-stone-300 px-2 py-1" /></td>
+                            <td className="p-2"><Status p={r.proof} />{r.proof && <span className="ml-2 text-xs text-stone-500">reply by {deadlineText(r.proof.deadline)}</span>}</td>
+                            <td className="p-2 text-sm"><Artwork p={r.proof} /></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            ))}
+            <p className="text-xs text-stone-500">Nobody is ticked to start with: tick who to send to, or select a group (those with an email, not yet sent). Someone with several entries at one address gets one email with them all. Ticking someone already sent sends them a fresh link (their first one keeps working). Links work until a week after the deadline.</p>
           </ProofSendForm>
         )}
       </section>

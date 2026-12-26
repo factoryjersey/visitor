@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { deadlineText, linkWorks, replyChanges, tidyCopy } from '@/lib/domain/proof';
+
+vi.mock('@/lib/env', () => ({ env: { NEXT_PUBLIC_APP_URL: 'https://guide.je' } }));
 
 describe('editorial proofs', () => {
   it('keeps a link working a week past the deadline, and no longer', () => {
@@ -50,5 +52,35 @@ describe('own words', () => {
     expect(ownWordsOf({ ownWords: null, summary: 'A family jeweller.', description: 'Watches and rings.' })).toBe('A family jeweller.\n\nWatches and rings.');
     expect(ownWordsOf({ ownWords: null, summary: 'A family jeweller.', description: 'A family jeweller. Watches too.' })).toBe('A family jeweller. Watches too.');
     expect(ownWordsOf({ ownWords: 'Ours.', summary: 'x', description: 'y' })).toBe('Ours.');
+  });
+});
+
+describe('who a proof goes to', () => {
+  it('groups a venue by its space in the edition, then whether it is a client', async () => {
+    const { venueGroup } = await import('@/lib/domain/proof');
+    expect(venueGroup({ client: false, spaceByEdition: { 'Spring 2027': 'listing' } }, 'Spring 2027')).toBe('booked');
+    // Booked another edition, so a client, though nobody ticked the box.
+    expect(venueGroup({ client: false, spaceByEdition: { 'Winter 2026': 'full' } }, 'Spring 2027')).toBe('client');
+    expect(venueGroup({ client: true, spaceByEdition: {} }, 'Spring 2027')).toBe('client');
+    expect(venueGroup({ client: false, spaceByEdition: { 'Spring 2027': 'directory' } }, 'Spring 2027')).toBe('free');
+    expect(venueGroup({ client: false, spaceByEdition: {} }, 'Spring 2027')).toBe('free');
+  });
+
+  it('gathers an address’s entries, however it was typed', async () => {
+    const { byAddress } = await import('@/lib/domain/proof');
+    expect(byAddress([{ email: 'a@x.je', name: 'Zoo' }, { email: 'b@x.je', name: 'Mill' }, { email: ' A@x.je', name: 'Hostel' }]).map((g) => [g.email, g.entries.map((e) => e.name)])).toEqual([['a@x.je', ['Zoo', 'Hostel']], ['b@x.je', ['Mill']]]);
+  });
+
+  it('puts every entry’s own link in the one email', async () => {
+    const { proofEmail } = await import('@/lib/email/templates');
+    const base = { edition: 'Spring 2027', deadline: 'Fri 5 Feb' };
+    const one = proofEmail({ ...base, entries: [{ name: 'Zoo', link: 'https://x.je/1' }] });
+    expect(one.subject).toBe('your Spring 2027 Visitor Guide proof: Zoo');
+    expect(one.text).toContain('Open my listing: https://x.je/1');
+    const two = proofEmail({ ...base, entries: [{ name: 'Zoo', link: 'https://x.je/1' }, { name: 'Bed & Bunk', link: 'https://x.je/2' }] });
+    expect(two.subject).toBe('your Spring 2027 Visitor Guide proofs: 2 entries');
+    expect(two.text).toContain('Open Zoo: https://x.je/1');
+    expect(two.html).toContain('href="https://x.je/2"');
+    expect(two.html).toContain('Open Bed &amp; Bunk');
   });
 });
