@@ -82,7 +82,7 @@ export default async function ListPage({ searchParams }: { searchParams: SearchP
       </section>
 
       <p className="mt-10 text-sm text-harbour/60">
-        Already have an account? <Link href="/login?next=/account" className="text-sea hover:text-brand">Sign in</Link>.
+        Already have an account? <Link href="/login?next=/account" className="text-sea hover:text-brand">Sign in</Link>, or <Link href="/check-your-listing" className="text-sea hover:text-brand">get a sign-in link by email</Link>.
       </p>
     </div>
   );

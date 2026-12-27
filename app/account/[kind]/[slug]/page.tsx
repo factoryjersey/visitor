@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ProofPanel } from '@/components/proof-panel';
 import { detailsOf, openProofsFor, proofEntry, upcomingEditions } from '@/lib/proofs';
 import { VenueEditor } from '@/components/venue-editor';
+import { SpacePrices } from '@/components/space-prices';
 import { guideVenue } from '@/lib/domain/guide-entry';
 import { webImage } from '@/lib/domain/images';
 import { BOOKED } from '@/lib/domain/proof';
@@ -116,6 +117,7 @@ export default async function EditListingPage({ params, searchParams }: { params
             parishes={JERSEY_PARISHES}
             submitLabel={row.review === 'approved' ? 'Send change for review' : 'Save'}
           />
+          {kind === 'experience' && row.review === 'approved' && <SpacePrices />}
         </>
       )}
     </div>

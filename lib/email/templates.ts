@@ -146,6 +146,22 @@ export function proofEmail(input: { entries: { name: string; link: string }[]; e
   );
 }
 
+/** The sign-in link asked for at /check-your-listing. */
+export function checkListingEmail(input: { names: string[]; link: string }) {
+  const [first, ...rest] = input.names;
+  const what = !first ? 'your listings' : rest.length ? `${first} and ${rest.length} other listing${rest.length === 1 ? '' : 's'}` : first;
+  return compose(
+    `Check your listing: ${what}`,
+    [
+      'Hello,',
+      `Here is your link to sign in and check ${what} on Visitor and in the Visitor Guide. No password needed.`,
+      'Look over your picture, contact details, opening times and words. If something is wrong, change it there and send it to us: we check every change before it goes live.',
+    ],
+    { label: 'Check my listing', href: input.link },
+    'The link works once, for about an hour. You can ask for another at any time. If you did not ask for this, ignore it: nothing changes.',
+  );
+}
+
 /** To staff: a venue asking for more room in an edition, having seen its entry at that size. */
 export function spaceRequestEmail(input: { venue: string; size: string; edition: string; email: string; note: string | null; link: string }) {
   return compose(
