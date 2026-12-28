@@ -6,10 +6,11 @@ import { requestSpace } from '@/app/proof/actions';
 import { GuidePreview, type PreviewSize } from '@/components/guide/proof-page';
 import { keyFields } from '@/components/proof-artwork';
 import { copyOptions, type GuideVenue } from '@/lib/domain/guide-entry';
+import { SPACE_PRICES, pounds } from '@/lib/domain/space-prices';
 import type { ProofKey } from '@/lib/proofs';
 
 const SIZES: { size: PreviewSize; label: string; pitch: string }[] = [
-  { size: 'sixteenth', label: '1/16 page', pitch: 'Free: every venue in the guide has one.' },
+  { size: 'sixteenth', label: '1/16 page', pitch: 'Free, for the places we choose to feature in each edition.' },
   { size: 'eighth', label: '1/8 page', pitch: 'Twice the room for your words.' },
   { size: 'quarter', label: '¼ page', pitch: 'Your picture beside your words.' },
   { size: 'half', label: '½ page', pitch: 'A picture above, and room to say more.' },
@@ -22,18 +23,20 @@ const first = (t: string) => (t.replace(/\s+/g, ' ').trim().match(/^.*?[.!?](\s|
 /**
  * Every size a venue can have in the guide, each showing its own entry
  * set at that size from its words, with how much room it gives: the
- * listing box, free, then the bigger spaces, each with a way to ask for
- * it. The space they have is marked.
+ * listing box, free, then the bigger spaces, each with its price and a way
+ * to ask for it. The space they have is marked.
  */
 export function SpaceOptions(props: {
   venue: GuideVenue;
   picture: string;
   /** Their words, as the website will have them: what a bigger space has room to print. */
   words: string;
-  current: PreviewSize;
+  /** The size they have, or null when they are not in the guide. */
+  current: PreviewSize | null;
   editions: string[];
   listingId: string;
   proofKey?: ProofKey;
+  linkToken?: string;
 }) {
   const [room, setRoom] = useState<Partial<Record<PreviewSize, number>>>({});
   const [asking, setAsking] = useState<PreviewSize | null>(null);
@@ -49,6 +52,7 @@ export function SpaceOptions(props: {
       form.set('size', size);
       form.set('listingId', props.listingId);
       if (props.proofKey) keyFields(form, props.proofKey);
+      if (props.linkToken) form.set('linkToken', props.linkToken);
       const r = await requestSpace(form);
       if (r.ok) {
         setSent((s) => [...s, size]);
@@ -58,11 +62,12 @@ export function SpaceOptions(props: {
 
   return (
     <section className="border-t border-harbour/10 pt-8">
-      <h2 className="font-display text-2xl font-semibold text-ink">Your space in the guide</h2>
-      <p className="mt-1 max-w-2xl text-sm text-harbour/65">Your entry at every size, set from your words. The more room, the more of your story the guide prints, with your picture from a quarter page up.</p>
+      <h2 className="font-display text-2xl font-semibold text-ink">{props.current === null ? 'Get featured in the guide' : props.current === 'sixteenth' ? 'Get featured more prominently' : 'Your space in the guide'}</h2>
+      <p className="mt-1 max-w-2xl text-sm text-harbour/65">Your entry at every size, set from your words. The more room, the more of your story the guide prints, with your picture from a quarter page up.{(props.current === null || props.current === 'sixteenth') && ' We choose the free listings afresh for each edition: booking space makes sure of your place.'}</p>
       <div className="mt-6 flex snap-x gap-5 overflow-x-auto pb-4">
         {SIZES.map(({ size, label, pitch }) => {
           const yours = size === props.current;
+          const price = SPACE_PRICES[size];
           const v = { ...props.venue, copy: size === 'sixteenth' ? first(props.words) : (options[0] ?? ''), options: size === 'sixteenth' ? [first(props.words)] : options };
           return (
             <article key={size} className={`flex w-56 shrink-0 snap-start flex-col rounded-lg bg-white p-3 ring-1 ${yours ? 'ring-2 ring-sea' : 'ring-harbour/10'}`}>
@@ -74,6 +79,12 @@ export function SpaceOptions(props: {
                 <GuidePreview venue={v} picture={props.picture} sample={props.words} onCapacity={onRoom(size)} as={size} />
               </div>
               <p className="mt-2 text-xs text-harbour/70">{pitch}</p>
+              {price && (
+                <p className="mt-2 text-sm text-ink">
+                  <span className="font-semibold">{pounds(price.once)}</span> for one season, or {pounds(price.overFour)} a season if you book four
+                  <span className="block text-xs text-harbour/60">With {price.advert}</span>
+                </p>
+              )}
               {room[size] !== undefined && <p className="mt-1 text-xs text-harbour/55">About {room[size]} characters of your words</p>}
               <div className="mt-auto pt-3">
                 {size === 'sixteenth' || yours ? null : sent.includes(size) ? (
@@ -103,7 +114,7 @@ export function SpaceOptions(props: {
         })}
       </div>
       {error && <p className="text-sm text-red-700">{error}</p>}
-      <p className="text-xs text-harbour/55">Asking commits you to nothing: we will send you the price and the deadline for the edition.</p>
+      <p className="text-xs text-harbour/55">Prices exclude GST. Asking commits you to nothing: we will confirm the price and the deadline for the edition.</p>
     </section>
   );
 }

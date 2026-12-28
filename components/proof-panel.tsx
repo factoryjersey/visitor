@@ -38,7 +38,7 @@ export function ProofPanel({ proof, entry, proofKey }: { proof: Proof; entry: Pr
         proofKey={proofKey}
         name={entry.listing.name}
         venue={entry.venue}
-        booked={`${SPACE[entry.venue.size] ?? entry.venue.size} in ${proof.edition}`}
+        booked={entry.booked ? `${SPACE[entry.venue.size] ?? entry.venue.size} in ${proof.edition}` : null}
         picture={image ? webImage(image, 900, 600) : ''}
         details={details}
         printCopy={entry.copy}

@@ -2,7 +2,7 @@
 
 import { CheckCircle2, ImagePlus, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { answerProof, draftWords, saveVenueDetails } from '@/app/proof/actions';
+import { answerProof, confirmListing, draftWords, saveVenueDetails } from '@/app/proof/actions';
 import type { ListingWords } from '@/lib/integrations/claude/listing-words';
 import { GuidePreview, type PreviewSize } from '@/components/guide/proof-page';
 import { SpaceOptions } from '@/components/space-options';
@@ -34,12 +34,17 @@ const firstSentence = (t: string) => (t.replace(/\s+/g, ' ').trim().match(/^.*?[
  * by our editors, so the client writes once.
  *
  * With a proof open, it answers the proof (and asks for the advert's
- * artwork); otherwise it sends a change to the listing. Staff check both.
+ * artwork); otherwise it sends a change to the listing, or says it is right
+ * as it stands. Staff check changes. Then come the bigger spaces they could have.
  */
 export function VenueEditor(props: {
   listingId: string;
   /** The proof this answers, when one is open. */
   proofKey?: ProofKey;
+  /** The listing's own emailed link, when it is opened by that and not signed in. */
+  linkToken?: string;
+  /** False for a venue with a listing online that has not been chosen for the guide: nothing here says it is in it. */
+  inGuide?: boolean;
   name: string;
   venue: GuideVenue;
   /** Which space it has, in words: "¾ page in Winter 2026", or null for a listing box. */
@@ -61,7 +66,7 @@ export function VenueEditor(props: {
   const [note, setNote] = useState('');
   const [artwork, setArtwork] = useState<ArtworkAnswer | undefined>(props.artwork);
   const [uploading, setUploading] = useState(false);
-  const [done, setDone] = useState(props.answered ?? null);
+  const [done, setDone] = useState<'approved' | 'changes' | 'saved' | 'right' | null>(props.answered ?? null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   // The size they have: a booked listing box is an eighth of a page; with nothing booked, the sixteenth every venue gets.
@@ -87,7 +92,7 @@ export function VenueEditor(props: {
       const ask = `${own}\u0001${room}`;
       asked.current = ask;
       setDrafting(true);
-      const d = await draftWords({ key: props.proofKey, listingId: props.proofKey ? undefined : props.listingId, text: own, room: room ?? 400 });
+      const d = await draftWords({ key: props.proofKey, listingId: props.proofKey ? undefined : props.listingId, linkToken: props.linkToken, text: own, room: room ?? 400 });
       if (asked.current === ask) {
         setDraft(d);
         setDrafting(false);
@@ -95,7 +100,7 @@ export function VenueEditor(props: {
       }
     }, 1800);
     return () => clearTimeout(t);
-  }, [own, wordsChanged, room, props.proofKey, props.listingId]);
+  }, [own, wordsChanged, room, props.proofKey, props.listingId, props.linkToken]);
   const ours = wordsChanged
     ? { website: draft?.website ?? '', card: draft?.card ?? '', print: draft?.print ?? '' }
     : {
@@ -137,11 +142,18 @@ export function VenueEditor(props: {
     setPicture(props.picture);
     setFile(null);
   };
-  const send = () =>
+  const send = () => {
+    // Nothing changed and no proof to sign off: they have checked it, and there is nothing to send.
+    if (!props.proofKey && !changed) {
+      if (props.linkToken) void confirmListing(props.linkToken, props.listingId);
+      setDone('right');
+      return;
+    }
     start(async () => {
       setError(null);
       const form = new FormData();
       form.set('listingId', props.listingId);
+      if (props.linkToken) form.set('linkToken', props.linkToken);
       form.set('details', JSON.stringify(details));
       form.set('room', String(room ?? 400));
       if (file) form.set('file', file);
@@ -159,18 +171,35 @@ export function VenueEditor(props: {
         else setError(r.error);
       }
     });
+  };
+
+  const spaces = (
+    <SpaceOptions
+      venue={venue}
+      picture={picture}
+      words={ours.website || own}
+      current={props.inGuide === false ? null : booked}
+      editions={props.editions}
+      listingId={props.listingId}
+      proofKey={props.proofKey}
+      linkToken={props.linkToken}
+    />
+  );
 
   if (done)
     return (
+      <div className="space-y-10">
       <div className="mx-auto max-w-xl rounded-lg bg-white p-8 text-center shadow-sm ring-1 ring-harbour/10">
         <CheckCircle2 aria-hidden="true" className="mx-auto h-10 w-10 text-sea" />
-        <h2 className="mt-3 font-display text-2xl font-semibold text-ink">{done === 'approved' ? 'Thank you: signed off' : 'Thank you: we have your changes'}</h2>
+        <h2 className="mt-3 font-display text-2xl font-semibold text-ink">{done === 'approved' ? 'Thank you: signed off' : done === 'right' ? 'Thank you for checking' : 'Thank you: we have your changes'}</h2>
         <p className="mt-2 text-harbour/75">
-          {done === 'approved' ? 'Your listing stays as you saw it.' : 'We will check them and set them on your listing, online and in the guide, where your words are cut to fit.'}
+          {done === 'approved' || done === 'right' ? 'Your listing stays as you saw it.' : 'We will check them and set them on your listing, online and in the guide, where your words are cut to fit.'}
         </p>
         <button type="button" onClick={() => setDone(null)} className="mt-6 text-sm text-sea underline hover:text-brand">
           Look again or change something
         </button>
+      </div>
+      {spaces}
       </div>
     );
 
@@ -249,8 +278,8 @@ export function VenueEditor(props: {
 
         {error && <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={send} disabled={pending || uploading || (!props.proofKey && !changed)} className="rounded-full bg-harbour px-6 py-3 font-semibold text-white hover:bg-sea disabled:opacity-50">
-            {uploading ? 'Uploading artwork…' : pending ? 'Sending…' : changed || note.trim() ? 'Send my changes' : props.proofKey ? 'Approve my listing' : 'No changes yet'}
+          <button type="button" onClick={send} disabled={pending || uploading} className="rounded-full bg-harbour px-6 py-3 font-semibold text-white hover:bg-sea disabled:opacity-50">
+            {uploading ? 'Uploading artwork…' : pending ? 'Sending…' : changed || note.trim() ? 'Send my changes' : props.proofKey ? 'Approve my listing' : 'My listing is right'}
           </button>
           {changed && (
             <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-sm text-harbour/65 hover:text-brand">
@@ -284,22 +313,14 @@ export function VenueEditor(props: {
             </div>
           </div>
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-harbour/60">In the guide{props.booked ? `: ${props.booked}` : ': your listing'}</p>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-harbour/60">In the guide{props.booked ? `: ${props.booked}` : props.inGuide === false ? ', if chosen' : ': your listing'}</p>
             <GuidePreview venue={venue} picture={picture} sample={own} onCapacity={onCapacity} as={booked === 'eighth' ? 'eighth' : undefined} />
-            {!props.booked && <p className="mt-2 max-w-sm text-xs text-harbour/60">Every venue in the guide has a listing like this. Ask us about a bigger entry with a picture.</p>}
+            {!props.booked && <p className="mt-2 max-w-sm text-xs text-harbour/60">{props.inGuide === false ? 'How a free listing would look: we choose which places to feature in each edition.' : 'A free listing, for the places we choose to feature in each edition.'} See the bigger entries below.</p>}
           </div>
         </div>
       </section>
 
-      <SpaceOptions
-        venue={venue}
-        picture={picture}
-        words={ours.website || own}
-        current={booked}
-        editions={props.editions}
-        listingId={props.listingId}
-        proofKey={props.proofKey}
-      />
+      {spaces}
     </div>
   );
 }

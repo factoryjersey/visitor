@@ -6,6 +6,7 @@ import { staffAddresses } from '@/lib/claims';
 import { sendEmail } from '@/lib/email/send';
 import { spaceRequestEmail } from '@/lib/email/templates';
 import { env } from '@/lib/env';
+import { linkFor, markChecked } from '@/lib/listing-links';
 import { canEditListing } from '@/lib/auth/roles';
 import { rewriteListing } from '@/lib/integrations/claude/rewrite';
 import { listingWords, type ListingWords } from '@/lib/integrations/claude/listing-words';
@@ -19,6 +20,7 @@ import { detailsOf, proofFor, proofEntry, type ProofKey } from '@/lib/proofs';
 export type ProofReply = { ok: true; status: 'approved' | 'changes' } | { ok: false; error: string };
 
 const keyOf = (form: FormData): ProofKey => ({ token: String(form.get('token') ?? '') || undefined, proofId: String(form.get('proofId') ?? '') || undefined });
+const LINK_CLOSED = 'This link has closed. Reply to the email it came in and we will help.';
 const EXPIRED = 'This proof has closed. Reply to the email it came in and we will help.';
 
 /**
@@ -138,15 +140,20 @@ export async function answerArtwork(form: FormData): Promise<{ ok: true } | { ok
  * times, picture and words become a change to the listing, waiting for
  * staff as any provider's change does (or, before the listing is live,
  * saved on it). New words are put in the guide's voice, with the card's
- * one sentence, as the older form did.
+ * one sentence, as the older form did. From the owner, signed in, or by
+ * the listing's own link.
  */
 export async function saveVenueDetails(form: FormData): Promise<{ ok: true; status: 'saved' | 'changes' } | { ok: false; error: string }> {
-  const user = await getUser();
-  if (!user) return { ok: false, error: 'Sign in again to save.' };
   const id = String(form.get('listingId') ?? '');
+  const linkToken = String(form.get('linkToken') ?? '');
+  const link = linkToken ? await linkFor(linkToken, id) : null;
+  if (linkToken && link?.listing.kind !== 'venue') return { ok: false, error: LINK_CLOSED };
+  const user = link ? null : await getUser();
+  const by = link?.email ?? user?.email;
+  if (!by) return { ok: false, error: 'Sign in again to save.' };
   if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: 'Not found.' };
   const [row] = await db.select().from(places).where(eq(places.id, id));
-  if (!row || !canEditListing(user, row) || !row.businessId) return { ok: false, error: 'Not found.' };
+  if (!row || (link ? row.review !== 'approved' : !user || !canEditListing(user, row) || !row.businessId)) return { ok: false, error: 'Not found.' };
 
   let changes: Record<string, unknown> = {};
   try {
@@ -172,16 +179,22 @@ export async function saveVenueDetails(form: FormData): Promise<{ ok: true; stat
 
   const now = new Date();
   if (row.review !== 'approved') {
-    await db.update(places).set({ ...changes, lockedFields: [...new Set([...row.lockedFields, ...Object.keys(changes)])], editedBy: user.email, editedAt: now, updatedAt: now }).where(eq(places.id, id));
+    await db.update(places).set({ ...changes, lockedFields: [...new Set([...row.lockedFields, ...Object.keys(changes)])], editedBy: by, editedAt: now, updatedAt: now }).where(eq(places.id, id));
     return { ok: true, status: 'saved' };
   }
   // One open change a listing: this one builds on any still waiting.
   const [open] = await db.select().from(listingChanges).where(and(eq(listingChanges.kind, 'venue'), eq(listingChanges.listingId, id), eq(listingChanges.status, 'pending')));
   await db.transaction(async (tx) => {
     if (open) await tx.delete(listingChanges).where(eq(listingChanges.id, open.id));
-    await tx.insert(listingChanges).values({ kind: 'venue', listingId: id, businessId: row.businessId!, changes: { ...(open?.changes ?? {}), ...changes }, submittedBy: user.email });
+    await tx.insert(listingChanges).values({ kind: 'venue', listingId: id, businessId: row.businessId, changes: { ...(open?.changes ?? {}), ...changes }, submittedBy: by });
   });
   return { ok: true, status: 'changes' };
+}
+
+/** They have looked at their listing, by its own link, and it is right as it stands. */
+export async function confirmListing(linkToken: string, listingId: string): Promise<void> {
+  const link = await linkFor(linkToken, listingId);
+  if (link) await markChecked(link.id);
 }
 
 /** The characters their space in the guide holds, as the form measured it: a sane number whatever arrives. */
@@ -195,12 +208,15 @@ function roomOf(form: FormData): number {
  * card's sentence and the guide's entry within the room their space has.
  * For the person the proof link or the listing belongs to, no one else.
  */
-export async function draftWords(input: { key?: ProofKey; listingId?: string; text: string; room: number }): Promise<ListingWords | null> {
+export async function draftWords(input: { key?: ProofKey; listingId?: string; linkToken?: string; text: string; room: number }): Promise<ListingWords | null> {
   const text = input.text.slice(0, 6000);
   let name: string | null = null;
   if (input.key && (input.key.token || input.key.proofId)) {
     const proof = await proofFor(input.key);
     if (proof && proof.kind === 'venue' && linkWorks(proof.deadline)) name = (await db.select({ name: places.name }).from(places).where(eq(places.id, proof.listingId)))[0]?.name ?? null;
+  } else if (input.linkToken) {
+    const link = await linkFor(input.linkToken, input.listingId ?? '');
+    if (link?.listing.kind === 'venue') name = (await db.select({ name: places.name }).from(places).where(eq(places.id, link.listing.id)))[0]?.name ?? null;
   } else if (input.listingId && /^[0-9a-f-]{36}$/.test(input.listingId)) {
     const user = await getUser();
     const [row] = await db.select({ name: places.name, businessId: places.businessId }).from(places).where(eq(places.id, input.listingId));
@@ -215,7 +231,7 @@ const SIZE_WORDS: Record<SpaceSize, string> = { eighth: 'an eighth of a page', q
 /**
  * A venue asking for more room in an edition, from its form: kept for
  * staff, who are told by email and follow up with the price. From the
- * owner, signed in, or the holder of the venue's proof link.
+ * owner, signed in, or the holder of the venue's proof link or its own.
  */
 export async function requestSpace(form: FormData): Promise<{ ok: true } | { ok: false; error: string }> {
   const size = String(form.get('size') ?? '') as SpaceSize;
@@ -232,6 +248,13 @@ export async function requestSpace(form: FormData): Promise<{ ok: true } | { ok:
       const [p] = await db.select({ id: places.id, name: places.name }).from(places).where(eq(places.id, proof.listingId));
       place = p ?? null;
       email = proof.email;
+    }
+  } else if (form.get('linkToken')) {
+    const link = await linkFor(String(form.get('linkToken')), String(form.get('listingId') ?? ''));
+    if (link?.listing.kind === 'venue') {
+      const [p] = await db.select({ id: places.id, name: places.name }).from(places).where(eq(places.id, link.listing.id));
+      place = p ?? null;
+      email = link.email;
     }
   } else {
     const user = await getUser();

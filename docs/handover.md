@@ -37,10 +37,13 @@ For the next session. Read this first, then `README.md` and `docs/deploy.md`.
 - **Print guide** (Admin > Guide): Ongoing events on their own pages; New this season page;
   Looking ahead; venue boxes print the phone on its own line; bigger venue boxes have 1.2 line
   spacing; the quarter box fits its words to the column beside its picture.
-- **Editorial proofs** (Admin > Proofs): everyone with space booked in an edition (listing box
-  up to full page), per edition. Send by email (nobody ticked to start; Select all), remind,
-  review and take or turn down changes. Clients' links sign them in to their own listing
-  (never a staff address). Space requests ("Ask about this space") appear at the top.
+- **Editorial proofs** (Admin > Proofs): every venue in the guide, per edition, in groups: space
+  booked in it, other clients (marked as one, or booked another edition), free listings, and
+  highlighted events. Send by email (nobody ticked to start; select a group), one email per
+  address however many entries it has; remind, review and take or turn down changes. Someone with
+  nothing booked sees the free listing, whatever `listing_size` an earlier edition left. Clients'
+  links sign them in to their own listing (never a staff address). Space requests ("Ask about
+  this space") appear at the top. Not covered yet: tours, and advertisers with no listing here.
 - **Client admin** (`/account`): tabs for Your venue, Events (theirs, plus what is already
   listed at their venue from feeds), Tours if any, Team. The venue page is one form: picture,
   details, opening hours, "What you'd like to say" with "How we'll put it" beside it (Claude

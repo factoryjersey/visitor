@@ -12,6 +12,33 @@ export const BOOKED = ['full', 'three-quarters', 'half', 'quarter'] as const;
 /** Everyone with space booked in an edition gets a proof: the bigger spaces, and a listing box (an eighth of a page on the venue grid). */
 export const PROOF_SIZES = [...BOOKED, 'listing'] as const;
 
+/**
+ * Why somebody is on an edition's list: space booked in it; a paying
+ * client in the guide with nothing booked in this one; a free listing;
+ * or a highlighted event. In the order the list shows them.
+ */
+export const RECIPIENT_GROUPS = ['booked', 'client', 'free', 'highlight'] as const;
+export type RecipientGroup = (typeof RECIPIENT_GROUPS)[number];
+
+/** Whether a venue has space of its own in an edition: a directory line is not. */
+export const bookedIn = (spaces: Record<string, string>, edition: string): boolean => (PROOF_SIZES as readonly string[]).includes(spaces[edition] ?? '');
+
+/** A venue's group for an edition. A client is one staff have marked, or one that has booked any edition. */
+export function venueGroup(p: { client: boolean; spaceByEdition: Record<string, string> }, edition: string): Exclude<RecipientGroup, 'highlight'> {
+  if (bookedIn(p.spaceByEdition, edition)) return 'booked';
+  return p.client || Object.keys(p.spaceByEdition).some((e) => bookedIn(p.spaceByEdition, e)) ? 'client' : 'free';
+}
+
+/** Entries gathered by the address they go to, in the order given: one email each, however many listings somebody has. */
+export function byAddress<T extends { email: string }>(entries: T[]): { email: string; entries: T[] }[] {
+  const out = new Map<string, T[]>();
+  for (const e of entries) {
+    const email = e.email.trim().toLowerCase();
+    out.set(email, [...(out.get(email) ?? []), e]);
+  }
+  return [...out].map(([email, es]) => ({ email, entries: es }));
+}
+
 /** A link works until a week after the artwork deadline, so a late reply still reaches us. */
 export const GRACE_DAYS = 7;
 

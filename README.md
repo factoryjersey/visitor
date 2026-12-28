@@ -103,6 +103,27 @@ accounts stay invite only:
   for someone without an account: a link to copy, or send with the
   prefilled email. Someone already on that business's team needs nothing.
 
+## Check your listing
+
+`/check-your-listing` is where emails to businesses in the guide send them,
+one address for everybody (`lib/check-listing.ts`). They type their email; if
+it is the one on a venue or tour in the guide, or a tour provider's, or
+already has a client account, we email a sign-in link. The page says the same
+either way. The link works once, opens a page with a button (mail scanners
+open links), and only pressing it makes the account and gives it the listings
+at that address. Never a staff address. Anyone else is sent to `/list`.
+
+A business we email can have a link of its own instead, `/listing/<token>`
+(`listing_links`, `lib/listing-links.ts`): its listings, opened with no
+sign-in, for 90 days. Whoever holds it can see them, send changes for review
+and ask about space, and nothing else: it never opens an account. FactoryOS
+makes the token (32 random bytes, base64url) and sends the email; only its
+SHA-256 is kept here.
+
+Having checked the listing ("My listing is right", or changes sent for
+review), they see the bigger spaces with the 2027 prices
+(`lib/domain/space-prices.ts`); asking for one goes to Admin > Proofs.
+
 ## Email
 
 Through Resend (`lib/email`), when `RESEND_API_KEY` is set; without it

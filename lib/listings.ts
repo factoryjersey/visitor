@@ -33,10 +33,10 @@ export const KIND_LABEL: Record<ListingKind, string> = { venue: 'Venue', event: 
 export const titleOf = (row: { name?: string; title?: string }) => row.name ?? row.title ?? '';
 
 /** Provenance for what a provider wrote, the way an import stamps its own fields. */
-function stamp(fields: string[], businessId: string, current: FieldSources = {}): FieldSources {
+function stamp(fields: string[], businessId: string | null, current: FieldSources = {}): FieldSources {
   const at = new Date().toISOString();
   const out = { ...current };
-  for (const f of fields) out[f] = { source: 'provider', ref: businessId, at };
+  for (const f of fields) out[f] = { source: 'provider', ref: businessId ?? 'listing link', at };
   return out;
 }
 
@@ -126,17 +126,22 @@ export async function createListing<K extends ListingKind>(
  * Save a provider's edit. Before approval it writes the row; after, it
  * becomes the listing's one open change, replacing any earlier one. An
  * edit that puts everything back as it is withdraws the open change.
+ * By a listing's own link (checked by the caller) it is only ever a change
+ * to a public listing.
  */
 export async function updateListing<K extends ListingKind>(
   kind: K,
   id: string,
   values: ListingValues[K],
-  user: { email: string; businessId: string } & Actor,
+  by: ({ email: string; businessId: string } & Actor) | { email: string; link: true },
 ): Promise<SaveResult> {
   const table = TABLES[kind];
   const [row] = (await db.select().from(table).where(eq(table.id, id))) as Record<string, unknown>[];
-  if (!row || !canEditListing(user, { businessId: row.businessId as string | null })) return { ok: false, error: 'Not found' };
-  if (kind === 'event' && !(await checkVenue(((values as Record<string, unknown>).placeId as string | null) ?? null, user.businessId))) return { ok: false, error: 'Not your venue' };
+  if (!row) return { ok: false, error: 'Not found' };
+  const owner = row.businessId as string | null;
+  if ('link' in by ? kind === 'event' || row.review !== 'approved' : !canEditListing(by, { businessId: owner })) return { ok: false, error: 'Not found' };
+  const user = { email: by.email, businessId: 'link' in by ? owner : by.businessId };
+  if (kind === 'event' && user.businessId && !(await checkVenue(((values as Record<string, unknown>).placeId as string | null) ?? null, user.businessId))) return { ok: false, error: 'Not your venue' };
   const slug = row.slug as string;
   const locked = row.lockedFields as string[];
   // Against what the provider last saw: the open change's wording if there is one, else the row's.
@@ -268,7 +273,7 @@ export async function reviewQueue() {
     db
       .select({ change: listingChanges, business: { id: businesses.id, name: businesses.name } })
       .from(listingChanges)
-      .innerJoin(businesses, eq(businesses.id, listingChanges.businessId))
+      .leftJoin(businesses, eq(businesses.id, listingChanges.businessId))
       .where(eq(listingChanges.status, 'pending'))
       .orderBy(listingChanges.updatedAt),
   ]);

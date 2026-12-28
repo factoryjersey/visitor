@@ -28,15 +28,16 @@ ${below}
 export const button = (b: { label: string; href: string }) =>
   `<p style="margin:24px 0"><a href="${esc(b.href)}" style="display:inline-block;background:#cd1316;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:4px">${esc(b.label)}</a></p>`;
 
-/** Paragraphs in, an email out: the text as given, the HTML with a button for the one link that matters. */
-function compose(subject: string, paragraphs: string[], link?: { label: string; href: string }, footnote?: string): Omit<Email, 'to'> {
-  const text = [...paragraphs, link ? `${link.label}: ${link.href}` : null, footnote, '—\nVisitor, Jersey’s What’s On Guide\n' + site()]
+/** Paragraphs in, an email out: the text as given, the HTML with a button for the link that matters, or for each. */
+function compose(subject: string, paragraphs: string[], link?: { label: string; href: string } | { label: string; href: string }[], footnote?: string): Omit<Email, 'to'> {
+  const links = link ? [link].flat() : [];
+  const text = [...paragraphs, ...links.map((l) => `${l.label}: ${l.href}`), footnote, '—\nVisitor, Jersey’s What’s On Guide\n' + site()]
     .filter(Boolean)
     .join('\n\n');
   const p = (t: string) => `<p style="margin:0 0 16px;line-height:1.55">${esc(t).replace(/\n/g, '<br>')}</p>`;
   const html = shell(
     `${paragraphs.map(p).join('\n')}
-${link ? button(link) : ''}
+${links.map(button).join('\n')}
 ${footnote ? `<p style="margin:16px 0 0;font-size:13px;color:#777;line-height:1.5">${esc(footnote).replace(/\n/g, '<br>')}</p>` : ''}`,
   );
   return { subject: oneLine(subject), text, html };
@@ -124,20 +125,40 @@ export function claimRejectedEmail(input: { name: string; listingTitle: string |
 }
 
 /** An editorial proof, on the artwork deadline: the client's entry to sign off or change, by their own link. A reminder says so. */
-export function proofEmail(input: { name: string; edition: string; deadline: string; link: string; reminder?: boolean }) {
+export function proofEmail(input: { entries: { name: string; link: string }[]; edition: string; deadline: string; reminder?: boolean }) {
+  const one = input.entries.length === 1 ? input.entries[0]! : null;
+  const what = one ? one.name : `your ${input.entries.length} entries`;
   return compose(
-    `${input.reminder ? 'Reminder: ' : ''}your ${input.edition} Visitor Guide proof: ${input.name}`,
+    `${input.reminder ? 'Reminder: ' : ''}your ${input.edition} Visitor Guide proof${one ? `: ${one.name}` : `s: ${input.entries.length} entries`}`,
     [
       'Hello,',
       input.reminder
-        ? `A reminder that we still need your sign-off for ${input.name} in the ${input.edition} edition of the Visitor Guide.`
-        : `Your entry for ${input.name} in the ${input.edition} edition of the Visitor Guide is ready for you to check.`,
-      'The button below signs you in to your listing, no password needed. There you will find your entry exactly as it will print: change the words and the picture, and see as you type whether it still fits; then approve it, or send us your changes. Your online listing’s details are on the same page.',
+        ? `A reminder that we still need your sign-off for ${what} in the ${input.edition} edition of the Visitor Guide.`
+        : one
+          ? `Your entry for ${what} in the ${input.edition} edition of the Visitor Guide is ready for you to check.`
+          : `You have ${input.entries.length} entries in the ${input.edition} edition of the Visitor Guide, ready for you to check.`,
+      `${one ? 'The button below signs you in to your listing' : 'Each button below signs you in to one of them'}, no password needed. There you will find your entry exactly as it will print: change the words and the picture, and see as you type whether it still fits; then approve it, or send us your changes. Your online listing’s details are on the same page.`,
       'If you have an advert in this edition, you can send us its new artwork on the same page, let us know new artwork is on its way, or tell us to run the same as last time.',
-      `Please reply by ${input.deadline}. If we have not heard by then, it will print as it stands.`,
+      `Please reply by ${input.deadline}. If we have not heard by then, ${one ? 'it will print as it stands' : 'they will print as they stand'}.`,
     ],
-    { label: 'Open my listing', href: input.link },
-    'The link is yours alone: no password needed. It works until a week after the deadline.',
+    one ? { label: 'Open my listing', href: one.link } : input.entries.map((e) => ({ label: `Open ${e.name}`, href: e.link })),
+    `${one ? 'The link is yours alone: no password needed. It works' : 'The links are yours alone: no password needed. They work'} until a week after the deadline.`,
+  );
+}
+
+/** The sign-in link asked for at /check-your-listing. */
+export function checkListingEmail(input: { names: string[]; link: string }) {
+  const [first, ...rest] = input.names;
+  const what = !first ? 'your listings' : rest.length ? `${first} and ${rest.length} other listing${rest.length === 1 ? '' : 's'}` : first;
+  return compose(
+    `Check your listing: ${what}`,
+    [
+      'Hello,',
+      `Here is your link to sign in and check ${what} on Visitor and in the Visitor Guide. No password needed.`,
+      'Look over your picture, contact details, opening times and words. If something is wrong, change it there and send it to us: we check every change before it goes live.',
+    ],
+    { label: 'Check my listing', href: input.link },
+    'The link works once, for about an hour. You can ask for another at any time. If you did not ask for this, ignore it: nothing changes.',
   );
 }
 

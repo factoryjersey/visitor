@@ -29,14 +29,19 @@ function Result({ state }: { state: SendState }) {
 }
 
 /** The recipients' table as one form: tick, check the address, set the deadline, send. */
-export function ProofSendForm({ edition, deadline, children }: { edition: string; deadline: string; children: React.ReactNode }) {
+export function ProofSendForm({ edition, deadline, groups, children }: { edition: string; deadline: string; groups: { key: string; label: string }[]; children: React.ReactNode }) {
   const [state, action, pending] = useActionState(sendProofs, null);
   const form = useRef<HTMLFormElement>(null);
   const [ticked, setTicked] = useState(0);
   const boxes = () => [...(form.current?.querySelectorAll<HTMLInputElement>('input[name="pick"]') ?? [])];
   const count = () => setTicked(boxes().filter((b) => b.checked).length);
-  const tickAll = (on: boolean) => {
-    for (const b of boxes()) b.checked = on;
+  // By group, never the whole guide in one click; and only those with an address to send to, not already sent.
+  const tick = (group: string) => {
+    for (const b of boxes()) if (b.dataset.group === group && !b.dataset.sent && form.current?.querySelector<HTMLInputElement>(`input[name="email:${b.value}"]`)?.value.trim()) b.checked = true;
+    count();
+  };
+  const untick = () => {
+    for (const b of boxes()) b.checked = false;
     count();
   };
   return (
@@ -50,9 +55,11 @@ export function ProofSendForm({ edition, deadline, children }: { edition: string
         <button type="submit" disabled={pending} className="rounded bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700 disabled:opacity-60">
           {pending ? 'Sending…' : ticked ? `Send ${ticked} proof${ticked === 1 ? '' : 's'}` : 'Send proofs to those ticked'}
         </button>
-        <span className="flex gap-3 pb-2 text-sm">
-          <button type="button" onClick={() => tickAll(true)} className="text-stone-600 underline hover:text-stone-900">Select all</button>
-          <button type="button" onClick={() => tickAll(false)} className="text-stone-600 underline hover:text-stone-900">Unselect all</button>
+        <span className="flex flex-wrap gap-3 pb-2 text-sm">
+          {groups.map((g) => (
+            <button key={g.key} type="button" onClick={() => tick(g.key)} className="text-stone-600 underline hover:text-stone-900">Select {g.label.toLowerCase()}</button>
+          ))}
+          <button type="button" onClick={untick} className="text-stone-600 underline hover:text-stone-900">Unselect all</button>
         </span>
       </div>
       <Result state={state} />
