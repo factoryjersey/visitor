@@ -1,3 +1,6 @@
+import type { SpaceBooking } from '@/lib/db/schema';
+import { PLANS, SPACES, UPGRADE, gst } from '@/lib/domain/ratecard';
+import { pounds } from '@/lib/domain/space-prices';
 import { env } from '@/lib/env';
 import type { Email } from './send';
 
@@ -173,5 +176,40 @@ export function spaceRequestEmail(input: { venue: string; size: string; edition:
       'Reply to them with the price and to book it.',
     ],
     { label: 'Open the requests', href: input.link },
+  );
+}
+
+/** What somebody asked to book, a line each. */
+function bookingLines(b: SpaceBooking): string {
+  const upgrade = b.upgradeSeasons ? `${UPGRADE.label}: ${b.upgradeSeasons} season${b.upgradeSeasons === 1 ? '' : 's'}` : null;
+  return [`${SPACES[b.space].label} (${SPACES[b.space].size}): ${b.editions.join(', ')}`, upgrade, `${pounds(b.totalPence)} before GST, ${pounds(b.totalPence + gst(b.totalPence))} with it (${PLANS[b.plan].label.toLowerCase()})`].filter(Boolean).join('\n');
+}
+
+/** To staff: a booking from the rate card, and the proposal it raised or why it did not. */
+export function bookingStaffEmail(b: SpaceBooking, admin: string) {
+  return compose(
+    `Guide booking: ${b.business}, ${SPACES[b.space].label.toLowerCase()} from ${b.editions[0]}`,
+    [
+      `${b.contactName} would like to book space for ${b.business}.`,
+      bookingLines(b),
+      `${b.email}${b.phone ? `, ${b.phone}` : ''}`,
+      ...(b.note ? [`Their note: ${b.note}`] : []),
+      b.contract ? `It is draft contract ${b.contract} in FactoryOS. Check it, then send it to be signed.` : `There is no contract yet. ${b.problem ?? ''}`.trim(),
+    ],
+    b.factoryosUrl ? { label: 'Open in FactoryOS', href: b.factoryosUrl } : { label: 'Open the bookings', href: admin },
+  );
+}
+
+/** To whoever asked: what we have, and that nothing is confirmed until they sign. */
+export function bookingReceivedEmail(b: SpaceBooking) {
+  return compose(
+    'We have your Visitor Guide booking request',
+    [
+      `Thank you, ${b.contactName}. This is what you asked for, for ${b.business}:`,
+      bookingLines(b),
+      'We will check the space is free and send you a proposal to sign. Nothing is booked or charged until you do.',
+    ],
+    undefined,
+    'If this was not you, or something is wrong, reply to this email.',
   );
 }

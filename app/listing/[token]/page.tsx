@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ListingForm } from '@/components/account/listing-form';
 import { formDefaults, formOptions } from '@/components/account/form-setup';
 import { Wordmark } from '@/components/site/wordmark';
-import { SpacePrices } from '@/components/space-prices';
+import { BookSpace } from '@/components/book-space';
 import { VenueEditor } from '@/components/venue-editor';
 import { JERSEY_PARISHES } from '@/lib/account-paths';
 import type { Image, Place } from '@/lib/db/schema';
@@ -76,12 +76,12 @@ export default async function LinkedListingPage({ params, searchParams }: { para
       {listings.length > 1 && <Link href={`/listing/${token}`} className="text-sm text-harbour/60 hover:underline">← All your listings</Link>}
       <h1 className="mt-1 font-display text-3xl font-semibold text-ink">{titleOf(chosen.row)}</h1>
       <p className="mt-2 max-w-2xl text-harbour/75">This is your listing with us. Check your {chosen.kind === 'venue' ? 'picture, contact details, opening times and words' : 'details and words'}, and put anything right. We look at every change before it goes live.</p>
-      <div className="mt-8"><Editor of={chosen} token={token} /></div>
+      <div className="mt-8"><Editor of={chosen} token={token} business={link.name} email={link.email} /></div>
     </Shell>
   );
 }
 
-async function Editor({ of, token }: { of: LinkedRow; token: string }) {
+async function Editor({ of, token, business, email }: { of: LinkedRow; token: string; business: string; email: string }) {
   const change = await openChange(of.kind, of.row.id);
   const changes = change?.changes ?? {};
   if (of.kind === 'experience')
@@ -97,7 +97,7 @@ async function Editor({ of, token }: { of: LinkedRow; token: string }) {
           parishes={JERSEY_PARISHES}
           submitLabel="Done checking"
         />
-        <SpacePrices />
+        <BookSpace kind="experience" listingId={of.row.id} linkToken={token} business={business} email={email} editions={upcomingEditions()} />
       </div>
     );
   const details = detailsOf(of.row);
@@ -107,6 +107,7 @@ async function Editor({ of, token }: { of: LinkedRow; token: string }) {
   return (
     <VenueEditor
       editions={upcomingEditions()}
+      bookingEmail={email}
       listingId={of.row.id}
       linkToken={token}
       inGuide={of.row.inclusion === 'included'}

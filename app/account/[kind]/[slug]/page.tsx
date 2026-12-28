@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ProofPanel } from '@/components/proof-panel';
 import { detailsOf, openProofsFor, proofEntry, upcomingEditions } from '@/lib/proofs';
 import { VenueEditor } from '@/components/venue-editor';
-import { SpacePrices } from '@/components/space-prices';
+import { BookSpace } from '@/components/book-space';
 import { guideVenue } from '@/lib/domain/guide-entry';
 import { webImage } from '@/lib/domain/images';
 import { BOOKED } from '@/lib/domain/proof';
@@ -91,6 +91,7 @@ export default async function EditListingPage({ params, searchParams }: { params
         ) : (
           <VenueEditor
             editions={upcomingEditions()}
+            bookingEmail={user.email}
             listingId={row.id}
             name={titleOf(row as never)}
             venue={guideVenue({ ...(row as unknown as Place), listingSize: BOOKED.includes((row as unknown as Place).listingSize as never) ? (row as unknown as Place).listingSize : 'listing' })}
@@ -117,7 +118,7 @@ export default async function EditListingPage({ params, searchParams }: { params
             parishes={JERSEY_PARISHES}
             submitLabel={row.review === 'approved' ? 'Send change for review' : 'Save'}
           />
-          {kind === 'experience' && row.review === 'approved' && <SpacePrices />}
+          {kind === 'experience' && row.review === 'approved' && <BookSpace kind="experience" listingId={row.id} business={titleOf(row as never)} email={user.email} editions={upcomingEditions()} />}
         </>
       )}
     </div>

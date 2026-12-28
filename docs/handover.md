@@ -42,13 +42,16 @@ For the next session. Read this first, then `README.md` and `docs/deploy.md`.
   highlighted events. Send by email (nobody ticked to start; select a group), one email per
   address however many entries it has; remind, review and take or turn down changes. Someone with
   nothing booked sees the free listing, whatever `listing_size` an earlier edition left. Clients'
-  links sign them in to their own listing (never a staff address). Space requests ("Ask about
-  this space") appear at the top. Not covered yet: tours, and advertisers with no listing here.
+  links sign them in to their own listing (never a staff address). Requests for an
+  eighth of a page ("Ask about this space") appear at the top; the sizes with a price are booked
+  from the rate card instead. Not covered yet: tours, and advertisers with no listing here.
 - **Client admin** (`/account`): tabs for Your venue, Events (theirs, plus what is already
   listed at their venue from feeds), Tours if any, Team. The venue page is one form: picture,
   details, opening hours, "What you'd like to say" with "How we'll put it" beside it (Claude
   writes the card line, website text and print copy to the measured space), advert artwork,
   then previews of the website card and the guide entry, and every size they could book.
+- **Booking space** (Admin > Bookings): the rate card (`lib/domain/ratecard.ts`) on each listing's
+  own page. A booking raises a draft contract in FactoryOS; nothing is booked until it is signed.
 - **New this season** (Admin > New): pick places new to the jersey.com feed per edition.
 
 ## Map pages (built, not yet deployed)
