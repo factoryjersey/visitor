@@ -31,10 +31,12 @@ export function SpaceOptions(props: {
   picture: string;
   /** Their words, as the website will have them: what a bigger space has room to print. */
   words: string;
-  current: PreviewSize;
+  /** The size they have, or null when they are not in the guide. */
+  current: PreviewSize | null;
   editions: string[];
   listingId: string;
   proofKey?: ProofKey;
+  linkToken?: string;
 }) {
   const [room, setRoom] = useState<Partial<Record<PreviewSize, number>>>({});
   const [asking, setAsking] = useState<PreviewSize | null>(null);
@@ -50,6 +52,7 @@ export function SpaceOptions(props: {
       form.set('size', size);
       form.set('listingId', props.listingId);
       if (props.proofKey) keyFields(form, props.proofKey);
+      if (props.linkToken) form.set('linkToken', props.linkToken);
       const r = await requestSpace(form);
       if (r.ok) {
         setSent((s) => [...s, size]);
@@ -59,8 +62,8 @@ export function SpaceOptions(props: {
 
   return (
     <section className="border-t border-harbour/10 pt-8">
-      <h2 className="font-display text-2xl font-semibold text-ink">{props.current === 'sixteenth' ? 'Get featured more prominently' : 'Your space in the guide'}</h2>
-      <p className="mt-1 max-w-2xl text-sm text-harbour/65">Your entry at every size, set from your words. The more room, the more of your story the guide prints, with your picture from a quarter page up.{props.current === 'sixteenth' && ' We choose the free listings afresh for each edition: booking space makes sure of your place.'}</p>
+      <h2 className="font-display text-2xl font-semibold text-ink">{props.current === null ? 'Get featured in the guide' : props.current === 'sixteenth' ? 'Get featured more prominently' : 'Your space in the guide'}</h2>
+      <p className="mt-1 max-w-2xl text-sm text-harbour/65">Your entry at every size, set from your words. The more room, the more of your story the guide prints, with your picture from a quarter page up.{(props.current === null || props.current === 'sixteenth') && ' We choose the free listings afresh for each edition: booking space makes sure of your place.'}</p>
       <div className="mt-6 flex snap-x gap-5 overflow-x-auto pb-4">
         {SIZES.map(({ size, label, pitch }) => {
           const yours = size === props.current;

@@ -2,7 +2,7 @@
 
 import { CheckCircle2, ImagePlus, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { answerProof, draftWords, saveVenueDetails } from '@/app/proof/actions';
+import { answerProof, confirmListing, draftWords, saveVenueDetails } from '@/app/proof/actions';
 import type { ListingWords } from '@/lib/integrations/claude/listing-words';
 import { GuidePreview, type PreviewSize } from '@/components/guide/proof-page';
 import { SpaceOptions } from '@/components/space-options';
@@ -41,6 +41,10 @@ export function VenueEditor(props: {
   listingId: string;
   /** The proof this answers, when one is open. */
   proofKey?: ProofKey;
+  /** The listing's own emailed link, when it is opened by that and not signed in. */
+  linkToken?: string;
+  /** False for a venue with a listing online that has not been chosen for the guide: nothing here says it is in it. */
+  inGuide?: boolean;
   name: string;
   venue: GuideVenue;
   /** Which space it has, in words: "¾ page in Winter 2026", or null for a listing box. */
@@ -88,7 +92,7 @@ export function VenueEditor(props: {
       const ask = `${own}\u0001${room}`;
       asked.current = ask;
       setDrafting(true);
-      const d = await draftWords({ key: props.proofKey, listingId: props.proofKey ? undefined : props.listingId, text: own, room: room ?? 400 });
+      const d = await draftWords({ key: props.proofKey, listingId: props.proofKey ? undefined : props.listingId, linkToken: props.linkToken, text: own, room: room ?? 400 });
       if (asked.current === ask) {
         setDraft(d);
         setDrafting(false);
@@ -96,7 +100,7 @@ export function VenueEditor(props: {
       }
     }, 1800);
     return () => clearTimeout(t);
-  }, [own, wordsChanged, room, props.proofKey, props.listingId]);
+  }, [own, wordsChanged, room, props.proofKey, props.listingId, props.linkToken]);
   const ours = wordsChanged
     ? { website: draft?.website ?? '', card: draft?.card ?? '', print: draft?.print ?? '' }
     : {
@@ -141,6 +145,7 @@ export function VenueEditor(props: {
   const send = () => {
     // Nothing changed and no proof to sign off: they have checked it, and there is nothing to send.
     if (!props.proofKey && !changed) {
+      if (props.linkToken) void confirmListing(props.linkToken, props.listingId);
       setDone('right');
       return;
     }
@@ -148,6 +153,7 @@ export function VenueEditor(props: {
       setError(null);
       const form = new FormData();
       form.set('listingId', props.listingId);
+      if (props.linkToken) form.set('linkToken', props.linkToken);
       form.set('details', JSON.stringify(details));
       form.set('room', String(room ?? 400));
       if (file) form.set('file', file);
@@ -172,10 +178,11 @@ export function VenueEditor(props: {
       venue={venue}
       picture={picture}
       words={ours.website || own}
-      current={booked}
+      current={props.inGuide === false ? null : booked}
       editions={props.editions}
       listingId={props.listingId}
       proofKey={props.proofKey}
+      linkToken={props.linkToken}
     />
   );
 
@@ -306,9 +313,9 @@ export function VenueEditor(props: {
             </div>
           </div>
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-harbour/60">In the guide{props.booked ? `: ${props.booked}` : ': your listing'}</p>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-harbour/60">In the guide{props.booked ? `: ${props.booked}` : props.inGuide === false ? ', if chosen' : ': your listing'}</p>
             <GuidePreview venue={venue} picture={picture} sample={own} onCapacity={onCapacity} as={booked === 'eighth' ? 'eighth' : undefined} />
-            {!props.booked && <p className="mt-2 max-w-sm text-xs text-harbour/60">A free listing, for the places we choose to feature in each edition. See the bigger entries below.</p>}
+            {!props.booked && <p className="mt-2 max-w-sm text-xs text-harbour/60">{props.inGuide === false ? 'How a free listing would look: we choose which places to feature in each edition.' : 'A free listing, for the places we choose to feature in each edition.'} See the bigger entries below.</p>}
           </div>
         </div>
       </section>

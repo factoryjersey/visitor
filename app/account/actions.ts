@@ -9,6 +9,7 @@ import { requireProvider } from '@/lib/auth/session';
 import { KIND_PATH } from '@/lib/account-paths';
 import { LISTING_KINDS } from '@/lib/db/schema';
 import { parseListingForm } from '@/lib/domain/listing-form';
+import { linkFor, markChecked } from '@/lib/listing-links';
 import { createListing, updateListing } from '@/lib/listings';
 
 export type SaveState =
@@ -26,22 +27,31 @@ const REWRITTEN = ' We have put your description in the guide’s voice and writ
 
 /** Add or edit one of the business's listings. Which fields count is decided by parseListingForm, never the form. */
 export async function saveListingAction(_prev: SaveState, form: FormData): Promise<SaveState> {
-  const user = await requireProvider();
+  // By a listing's own link: only the listings it opens, and never a new one.
+  const link = form.get('linkToken') ? await linkFor(String(form.get('linkToken')), String(form.get('id') ?? '')) : null;
+  if (form.get('linkToken') && !link) return { ok: false, at: Date.now(), errors: {}, message: 'This link has closed. Reply to the email it came in and we will help.', values: {} };
+  const user = link ? null : await requireProvider();
   const kind = z.enum(LISTING_KINDS).parse(form.get('kind'));
   const id = form.get('id');
   const raw = Object.fromEntries(form);
   const values = Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === 'string')) as Record<string, string>;
   const at = Date.now();
 
+  if (link && link.listing.kind !== kind) return { ok: false, at, errors: {}, message: 'Not found', values };
   const parsed = parseListingForm(kind, raw);
   if (!parsed.ok) return { ok: false, at, errors: parsed.errors, values };
 
-  const result =
-    typeof id === 'string' && id
-      ? await updateListing(kind, z.string().uuid().parse(id), parsed.values, user)
-      : await createListing(kind, parsed.values, user);
+  const result = link
+    ? await updateListing(link.listing.kind, link.listing.id, parsed.values as never, { email: link.email, link: true })
+    : typeof id === 'string' && id
+      ? await updateListing(kind, z.string().uuid().parse(id), parsed.values, user!)
+      : await createListing(kind, parsed.values, user!);
   if (!result.ok) return { ok: false, at, errors: {}, message: result.error, values };
 
+  if (link && result.outcome === 'unchanged') {
+    await markChecked(link.id);
+    return { ok: true, at, message: 'Thank you for checking. Your listing stays as it is.' };
+  }
   revalidatePath('/account');
   if (result.outcome === 'created') redirect(`/account/${KIND_PATH[kind]}/${result.slug}?created=1${result.rewritten ? '&rewritten=1' : ''}`);
   return { ok: true, at, message: OUTCOME[result.outcome] + (result.rewritten ? REWRITTEN : '') };

@@ -502,7 +502,8 @@ export const listingChanges = pgTable('listing_changes', {
   id: uuid('id').primaryKey().defaultRandom(),
   kind: text('kind').$type<ListingKind>().notNull(),
   listingId: uuid('listing_id').notNull(),
-  businessId: uuid('business_id').notNull().references(() => businesses.id, { onDelete: 'cascade' }),
+  /** Null when it came by a listing's own link and no business looks after the listing. */
+  businessId: uuid('business_id').references(() => businesses.id, { onDelete: 'cascade' }),
   changes: jsonb('changes').$type<Record<string, unknown>>().notNull(),
   status: text('status').$type<Review>().notNull().default('pending'),
   submittedBy: text('submitted_by').notNull(),
@@ -514,6 +515,28 @@ export const listingChanges = pgTable('listing_changes', {
 }, (t) => ({
   oneOpen: uniqueIndex('listing_changes_one_open').on(t.kind, t.listingId).where(sql`${t.status} = 'pending'`),
 }));
+
+/**
+ * A link of its own for a business we write to, opening its listings with
+ * no sign-in: to check them, send changes for review, and ask about space.
+ * It opens those listings and nothing else, never an account. FactoryOS
+ * makes the token and sends the email; only its SHA-256 is kept here.
+ */
+export type LinkedListing = { kind: 'venue' | 'experience'; id: string };
+export const listingLinks = pgTable('listing_links', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tokenHash: text('token_hash').notNull().unique(),
+  /** The business, and the address its email goes to: whose changes these are, for staff. */
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  listings: jsonb('listings').$type<LinkedListing[]>().notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  /** First opened, though a mail scanner may have been first; and when they said the listing is right. */
+  openedAt: timestamp('opened_at', { withTimezone: true }),
+  checkedAt: timestamp('checked_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+export type ListingLink = typeof listingLinks.$inferSelect;
 
 export type Place = typeof places.$inferSelect;
 export type NewPlace = typeof places.$inferInsert;

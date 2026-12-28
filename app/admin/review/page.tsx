@@ -95,7 +95,7 @@ export default async function ReviewPage() {
                 <span className="mr-2 rounded bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600">{KIND_LABEL[change.kind]}</span>
                 {listing ? <Link href={`${ADMIN_PATH[change.kind]}/${String(listing.slug)}`} className="hover:underline">{titleOf(listing as never)}</Link> : 'Listing since removed'}
               </h3>
-              <span className="text-sm text-stone-500">{business.name} · {change.submittedBy} · {change.updatedAt.toISOString().slice(0, 10)}</span>
+              <span className="text-sm text-stone-500">{business ? business.name : 'By its emailed link'} · {change.submittedBy} · {change.updatedAt.toISOString().slice(0, 10)}</span>
             </header>
             <table className="w-full text-left text-sm">
               <thead className="text-xs text-stone-500"><tr><th className="w-32 py-1 font-normal">Field</th><th className="py-1 font-normal">Now</th><th className="py-1 font-normal">Proposed</th></tr></thead>

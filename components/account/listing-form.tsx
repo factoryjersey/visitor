@@ -86,6 +86,7 @@ export function ListingForm({
   options,
   parishes,
   submitLabel,
+  linkToken,
 }: {
   kind: ListingKind;
   id?: string;
@@ -94,6 +95,8 @@ export function ListingForm({
   options: Record<string, { value: string; label: string }[]>;
   parishes: readonly string[];
   submitLabel: string;
+  /** The listing's own emailed link, when it is opened by that and not signed in. */
+  linkToken?: string;
 }) {
   const [state, formAction, pending] = useActionState<SaveState, FormData>(saveListingAction, null);
   const value = (name: string) => (state?.values?.[name] ?? defaults[name] ?? '') as string;
@@ -104,6 +107,7 @@ export function ListingForm({
     <form key={state?.at ?? 0} action={formAction} className="grid max-w-3xl gap-4 sm:grid-cols-2">
       <input type="hidden" name="kind" value={kind} />
       {id && <input type="hidden" name="id" value={id} />}
+      {linkToken && <input type="hidden" name="linkToken" value={linkToken} />}
       <datalist id="parishes">{parishes.map((p) => <option key={p} value={p} />)}</datalist>
 
       {FIELDS[kind].map((f) => {
