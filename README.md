@@ -126,7 +126,8 @@ to book from (`#book`).
 
 ## Booking space
 
-The rate card is `lib/domain/ratecard.ts`. A business books from its listing's
+The rate card is `lib/domain/ratecard.ts`, its pictures `public/ratecard`. A bigger
+entry comes only with an advert booked for all four seasons. A business books from its listing's
 page: by its own link, by a proof's link, or signed in. It is a request, not a
 sale: kept in `space_bookings`, emailed to staff, and posted to FactoryOS
 (`lib/integrations/factoryos`), which raises a draft contract for staff to check

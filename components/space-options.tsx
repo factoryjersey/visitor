@@ -84,8 +84,8 @@ export function SpaceOptions(props: {
               <p className="mt-2 text-xs text-harbour/70">{pitch}</p>
               {price && (
                 <p className="mt-2 text-sm text-ink">
-                  <span className="font-semibold">{pounds(price.once)}</span> for one season, or {pounds(price.overFour)} a season if you book four
-                  <span className="block text-xs text-harbour/60">With {price.advert}</span>
+                  <span className="font-semibold">{pounds(price.season)}</span> a season, {pounds(price.year)} for the year
+                  <span className="block text-xs text-harbour/60">Comes with {price.advert} in all four seasons</span>
                 </p>
               )}
               {room[size] !== undefined && <p className="mt-1 text-xs text-harbour/55">About {room[size]} characters of your words</p>}

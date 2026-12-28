@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { BOOKINGS_EMAIL } from '@/lib/domain/ratecard';
 import { Ratecard } from '@/components/ratecard';
+import { SpacePictures } from '@/components/space-pictures';
 import { CheckListingForm } from '@/components/site/check-listing-form';
 
 export const metadata: Metadata = {
@@ -29,7 +30,8 @@ export default function CheckYourListingPage() {
         <p className="mt-1 max-w-2xl text-sm text-harbour/75">
           Sign in above and you can book from your listing’s page. Not in the guide yet? Email <a href={`mailto:${BOOKINGS_EMAIL}`} className="font-semibold text-sea underline hover:text-brand">{BOOKINGS_EMAIL}</a>.
         </p>
-        <div className="mt-5"><Ratecard /></div>
+        <div className="mt-5"><SpacePictures /></div>
+        <div className="mt-8"><Ratecard /></div>
         <p className="mt-2 text-xs text-harbour/55">Totals for the seasons booked, before 5% GST. Annual is four seasons; monthly is by direct debit over 12 months.</p>
       </section>
     </div>

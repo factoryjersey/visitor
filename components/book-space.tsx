@@ -1,12 +1,13 @@
 'use client';
 
 import { CheckCircle2 } from 'lucide-react';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { bookSpace } from '@/app/booking/actions';
-import { Ratecard } from '@/components/ratecard';
+import { Ratecard, cardPrice } from '@/components/ratecard';
 import { keyFields } from '@/components/proof-artwork';
-import { PLANS, SPACES, editionsFrom, gst, isAnnual, monthly, total, upgradeSeasonPrice, type Plan, type SpaceKey } from '@/lib/domain/ratecard';
-import { pounds } from '@/lib/domain/space-prices';
+import { SpacePictures, spacePicture } from '@/components/space-pictures';
+import { PLANS, PLAN_KEYS, SPACES, editionsFrom, gst, isAnnual, monthly, total, upgradeSeasonPrice, type Plan, type SpaceKey } from '@/lib/domain/ratecard';
+import { entryWith, pounds } from '@/lib/domain/space-prices';
 import type { ProofKey } from '@/lib/proofs';
 
 const field = 'mt-1 w-full rounded-md border border-harbour/20 bg-white px-3 py-2 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/30';
@@ -34,10 +35,17 @@ export function BookSpace(props: {
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [picked, setPicked] = useState(0);
+  // The pictures are above the price table and the form below it.
+  useEffect(() => {
+    if (picked) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [picked]);
   const { wanted } = props;
   useEffect(() => {
     if (wanted) {
-      setChosen((c) => ({ space: wanted, plan: c?.plan ?? 'one' }));
+      // The entry they picked comes only with all four seasons.
+      setChosen((c) => ({ space: wanted, plan: c && isAnnual(c.plan) ? c.plan : 'annual' }));
       setDone(false);
     }
   }, [wanted]);
@@ -64,13 +72,23 @@ export function BookSpace(props: {
       if (r.ok) setDone(true);
       else setError(r.error);
     });
+  const entry = chosen && entryWith(chosen.space);
   const sum = chosen ? total(chosen.space, chosen.plan, upgrade) : 0;
 
   return (
     <section id="book" className="scroll-mt-6 border-t border-harbour/10 pt-8">
       <h2 className="font-display text-2xl font-semibold text-ink">Book space in the guide</h2>
-      <p className="mt-1 max-w-2xl text-sm text-harbour/65">Choose a price to ask for that space. We check it is free and send you a proposal to sign: nothing is booked or charged until you do.</p>
-      <div className="mt-5"><Ratecard chosen={chosen} onChoose={choose} /></div>
+      <p className="mt-1 max-w-2xl text-sm text-harbour/65">Choose a space, or a price below, to ask for it. We check it is free and send you a proposal to sign: nothing is booked or charged until you do.</p>
+      <div className="mt-5">
+        <SpacePictures
+          chosen={chosen?.space}
+          onPick={(space) => {
+            choose(space, chosen?.plan ?? 'one');
+            setPicked((n) => n + 1);
+          }}
+        />
+      </div>
+      <div className="mt-8"><Ratecard chosen={chosen} onChoose={choose} /></div>
       <p className="mt-2 text-xs text-harbour/55">Totals for the seasons booked, before 5% GST. Annual is four seasons; monthly is by direct debit over 12 months.</p>
 
       {done ? (
@@ -80,14 +98,26 @@ export function BookSpace(props: {
         </div>
       ) : chosen ? (
         <form
+          ref={formRef}
           onSubmit={(e) => {
             e.preventDefault(); // not a form action, which would clear what they typed when something is wrong
             send(new FormData(e.currentTarget));
           }}
           className="mt-6 max-w-2xl space-y-4 rounded-lg bg-white p-6 text-sm ring-1 ring-harbour/10"
         >
-          <p className="text-base font-semibold text-ink">{SPACES[chosen.space].label}, {PLANS[chosen.plan].label.toLowerCase()}</p>
+          <div className="flex items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element -- as in SpacePictures */}
+            <img src={spacePicture(chosen.space)} alt="" className="aspect-[23/16.5] w-32 rounded object-cover ring-1 ring-harbour/15" />
+            <p className="text-base font-semibold text-ink">{SPACES[chosen.space].label}, {PLANS[chosen.plan].label.toLowerCase()}<span className="block text-xs font-normal text-harbour/65">{SPACES[chosen.space].size}</span></p>
+          </div>
+          {entry && <p className="rounded-md bg-sea/10 p-3 text-ink">{isAnnual(chosen.plan) ? `You also get a ${entry} entry in the guide, for all four seasons.` : `Book all four seasons and you also get a ${entry} entry in the guide.`}</p>}
           <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              How long for
+              <select value={chosen.plan} onChange={(e) => choose(chosen.space, e.target.value as Plan)} className={field}>
+                {PLAN_KEYS.map((p) => <option key={p} value={p}>{PLANS[p].label}, {cardPrice(chosen.space, p)}{p === 'dd' ? ' a month' : ''}</option>)}
+              </select>
+            </label>
             <label className="block">
               {isAnnual(chosen.plan) || chosen.plan !== 'one' ? 'Starting with' : 'Edition'}
               <select value={first} onChange={(e) => setFirst(e.target.value)} className={field}>
