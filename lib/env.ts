@@ -42,6 +42,9 @@ const envSchema = z.object({
   GOOGLE_OAUTH_CLIENT_SECRET: z.string().optional(),
   // The sender: an address on a domain verified in Resend.
   EMAIL_FROM: z.string().default('Visitor <hello@visitor.je>'),
+  /** Where a booking of space in the guide raises a proposal, and what signs it: base64, the same value as GUIDE_JE_BOOKING_SECRET there. Without it bookings are kept and emailed to staff, to send on later. */
+  FACTORYOS_URL: z.string().url().default('https://os.factory.je'),
+  FACTORYOS_BOOKING_SECRET: z.literal('').transform(() => undefined).or(z.string().min(32)).optional(),
   // Who hears about new claims, comma-separated. Unset: every staff account.
   STAFF_NOTIFY_EMAILS: z.string().optional(),
 });

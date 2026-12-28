@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { answerProof, confirmListing, draftWords, saveVenueDetails } from '@/app/proof/actions';
 import type { ListingWords } from '@/lib/integrations/claude/listing-words';
 import { GuidePreview, type PreviewSize } from '@/components/guide/proof-page';
+import { BookSpace } from '@/components/book-space';
 import { SpaceOptions } from '@/components/space-options';
 import { ProofArtwork, artworkFields, keyFields, type ArtworkAnswer } from '@/components/proof-artwork';
 import { ProofDetails } from '@/components/proof-details';
@@ -13,6 +14,7 @@ import { copyOptions, type GuideVenue } from '@/lib/domain/guide-entry';
 import { printAddress, printWebsite } from '@/lib/domain/house-style';
 import { openingText } from '@/lib/domain/opening';
 import { cleanHours, cleanMonths, tidyCopy, type DetailsForm } from '@/lib/domain/proof';
+import type { SpaceKey } from '@/lib/domain/ratecard';
 import type { ProofKey } from '@/lib/proofs';
 
 const input = 'mt-2 w-full rounded-md border border-harbour/20 p-3 text-[15px] leading-relaxed focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/30';
@@ -59,7 +61,10 @@ export function VenueEditor(props: {
   answered?: 'approved' | 'changes' | 'saved' | null;
   /** The editions a bigger space can be asked for in, soonest first. */
   editions: string[];
+  /** Who a booking is from, filled in for them to change. */
+  bookingEmail?: string;
 }) {
+  const [space, setSpace] = useState<SpaceKey | null>(null);
   const [details, setDetails] = useState(props.details);
   const [picture, setPicture] = useState(props.picture);
   const [file, setFile] = useState<File | null>(null);
@@ -174,6 +179,7 @@ export function VenueEditor(props: {
   };
 
   const spaces = (
+    <>
     <SpaceOptions
       venue={venue}
       picture={picture}
@@ -183,7 +189,10 @@ export function VenueEditor(props: {
       listingId={props.listingId}
       proofKey={props.proofKey}
       linkToken={props.linkToken}
+      onBook={setSpace}
     />
+    <BookSpace kind="venue" listingId={props.listingId} proofKey={props.proofKey} linkToken={props.linkToken} business={props.name} email={props.bookingEmail ?? ''} editions={props.editions} wanted={space} />
+    </>
   );
 
   if (done)
@@ -293,7 +302,7 @@ export function VenueEditor(props: {
       <section className="border-t border-harbour/10 pt-8">
         <h2 className="font-display text-2xl font-semibold text-ink">How it will look</h2>
         <p className="mt-1 text-sm text-harbour/65">As you change the form above.</p>
-        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,22rem)_auto]">
+        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,22rem)_auto] [&>*]:min-w-0 [&>*]:overflow-x-auto">
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-harbour/60">On the website</p>
             <div className="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-harbour/10">

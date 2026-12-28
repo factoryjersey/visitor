@@ -12,10 +12,10 @@ describe('checking a listing', () => {
     expect(checkListingEmail({ names: [], link }).text).toContain(`Check my listing: ${link}`);
   });
 
-  it('gives the 2027 prices as printed, 30% less a season over four', () => {
+  it('prices each entry by the advert that brings it', () => {
     expect(pounds(SPACE_PRICES.quarter!.once)).toBe('£395');
     expect(pounds(SPACE_PRICES.quarter!.overFour)).toBe('£276.50');
-    expect(pounds(SPACE_PRICES['three-quarters']!.once)).toBe('£1,595');
-    expect(pounds(SPACE_PRICES.full!.overFour)).toBe('£1,677');
+    expect(pounds(SPACE_PRICES['three-quarters']!.once)).toBe('£1,625');
+    expect(pounds(SPACE_PRICES.full!.overFour)).toBe('£1,676.50');
   });
 });

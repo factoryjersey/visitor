@@ -121,8 +121,22 @@ makes the token (32 random bytes, base64url) and sends the email; only its
 SHA-256 is kept here.
 
 Having checked the listing ("My listing is right", or changes sent for
-review), they see the bigger spaces with the 2027 prices
-(`lib/domain/space-prices.ts`); asking for one goes to Admin > Proofs.
+review), they see the bigger spaces, and beneath them the whole rate card
+to book from (`#book`).
+
+## Booking space
+
+The rate card is `lib/domain/ratecard.ts`. A business books from its listing's
+page: by its own link, by a proof's link, or signed in. It is a request, not a
+sale: kept in `space_bookings`, emailed to staff, and posted to FactoryOS
+(`lib/integrations/factoryos`), which raises a draft contract for staff to check
+and send to be signed. Admin > Bookings lists them, with a button to send again
+any that did not get there.
+
+It needs `FACTORYOS_BOOKING_SECRET` here to be the same as
+`GUIDE_JE_BOOKING_SECRET` in FactoryOS (`openssl rand -base64 32`). Without it
+bookings are still kept and emailed. FactoryOS has the same prices as products
+coded `vg-*`, and notes on the contract where the two differ: change both.
 
 ## Email
 

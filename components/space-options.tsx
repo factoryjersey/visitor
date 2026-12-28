@@ -6,6 +6,7 @@ import { requestSpace } from '@/app/proof/actions';
 import { GuidePreview, type PreviewSize } from '@/components/guide/proof-page';
 import { keyFields } from '@/components/proof-artwork';
 import { copyOptions, type GuideVenue } from '@/lib/domain/guide-entry';
+import type { SpaceKey } from '@/lib/domain/ratecard';
 import { SPACE_PRICES, pounds } from '@/lib/domain/space-prices';
 import type { ProofKey } from '@/lib/proofs';
 
@@ -37,6 +38,8 @@ export function SpaceOptions(props: {
   listingId: string;
   proofKey?: ProofKey;
   linkToken?: string;
+  /** Chooses the advert that brings an entry of this size, in the rate card below. */
+  onBook: (space: SpaceKey) => void;
 }) {
   const [room, setRoom] = useState<Partial<Record<PreviewSize, number>>>({});
   const [asking, setAsking] = useState<PreviewSize | null>(null);
@@ -87,7 +90,11 @@ export function SpaceOptions(props: {
               )}
               {room[size] !== undefined && <p className="mt-1 text-xs text-harbour/55">About {room[size]} characters of your words</p>}
               <div className="mt-auto pt-3">
-                {size === 'sixteenth' || yours ? null : sent.includes(size) ? (
+                {size === 'sixteenth' || yours ? null : price ? (
+                  <a href="#book" onClick={() => props.onBook(price.space)} className="block w-full rounded-full bg-harbour px-3 py-2 text-center text-sm font-semibold text-white hover:bg-sea">
+                    Book this space
+                  </a>
+                ) : sent.includes(size) ? (
                   <p className="flex items-center gap-1 text-sm text-sea"><Check className="h-4 w-4" aria-hidden="true" /> Asked: we will be in touch</p>
                 ) : asking === size ? (
                   <form action={(f) => ask(size, f)} className="space-y-2 text-sm">
@@ -114,7 +121,7 @@ export function SpaceOptions(props: {
         })}
       </div>
       {error && <p className="text-sm text-red-700">{error}</p>}
-      <p className="text-xs text-harbour/55">Prices exclude GST. Asking commits you to nothing: we will confirm the price and the deadline for the edition.</p>
+      <p className="text-xs text-harbour/55">Prices exclude GST.</p>
     </section>
   );
 }

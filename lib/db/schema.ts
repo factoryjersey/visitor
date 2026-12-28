@@ -1,3 +1,4 @@
+import type { Plan, SpaceKey } from '@/lib/domain/ratecard';
 import type { WeekHours } from '@/lib/domain/opening';
 import type { Genre } from '@/lib/domain/genre';
 import type { Occurrence } from '@/lib/domain/occurrence';
@@ -745,6 +746,43 @@ export const spaceRequests = pgTable('space_requests', {
   doneAt: timestamp('done_at', { withTimezone: true }),
 });
 export type SpaceRequest = typeof spaceRequests.$inferSelect;
+
+/**
+ * Space in the guide somebody has asked to book from the rate card, as
+ * they asked for it and at the prices they were shown. It raises a
+ * proposal in FactoryOS, where the booking itself is made: `contract` is
+ * its number there, and `problem` why there is none yet.
+ */
+export const spaceBookings = pgTable('space_bookings', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  listingKind: text('listing_kind').$type<'venue' | 'experience'>().notNull(),
+  listingId: uuid('listing_id').notNull(),
+  listingName: text('listing_name').notNull(),
+  listingPath: text('listing_path').notNull(),
+  /** The hash of the listing's own link, when they came by it: FactoryOS knows whose it is. */
+  linkHash: text('link_hash'),
+  business: text('business').notNull(),
+  contactName: text('contact_name').notNull(),
+  email: text('email').notNull(),
+  phone: text('phone'),
+  space: text('space').$type<SpaceKey>().notNull(),
+  plan: text('plan').$type<Plan>().notNull(),
+  editions: text('editions').array().notNull(),
+  upgradeSeasons: integer('upgrade_seasons').notNull().default(0),
+  seasonPence: integer('season_pence').notNull(),
+  upgradeSeasonPence: integer('upgrade_season_pence').notNull().default(0),
+  totalPence: integer('total_pence').notNull(),
+  note: text('note'),
+  /** When FactoryOS last took it. */
+  raisedAt: timestamp('raised_at', { withTimezone: true }),
+  contract: text('contract'),
+  factoryosUrl: text('factoryos_url'),
+  problem: text('problem'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => ({
+  byListing: index('space_bookings_listing').on(t.listingId, t.createdAt),
+}));
+export type SpaceBooking = typeof spaceBookings.$inferSelect;
 
 /** The guide's two maps: the island, and St Helier's streets. */
 export const MAPS = ['island', 'st-helier'] as const;
