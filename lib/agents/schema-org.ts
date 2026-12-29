@@ -19,7 +19,7 @@ export const organisation = () => ({
       url: SITE,
       logo: `${SITE}/guide-logo.svg`,
       description: SITE_ABOUT,
-      email: 'hello@visitor.je',
+      email: 'hello@guide.je',
       areaServed: { '@type': 'Place', name: 'Jersey, Channel Islands' },
     },
     {

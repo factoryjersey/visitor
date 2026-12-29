@@ -11,7 +11,7 @@ const COVERS = [
   { src: '/guide/autumn-2026.webp', season: 'Autumn' },
 ];
 
-const HREF = 'mailto:hello@visitor.je?subject=Advertising%20in%20the%202027%20Visitor%20Guide';
+const HREF = 'mailto:hello@guide.je?subject=Advertising%20in%20the%202027%20Visitor%20Guide';
 
 function Covers({ className, tilt }: { className: string; tilt: number }) {
   return (

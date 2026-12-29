@@ -40,7 +40,7 @@ export function openApi() {
       title: 'Guide.je: Jersey’s What’s On Guide API',
       version: '1.0.0',
       description: `${SITE_ABOUT}\n\nRead-only, free, no key. Dates are in Jersey time (Europe/Jersey), prices in pence sterling. Please link to the listing's url when you show it.`,
-      contact: { name: 'Guide.je', url: SITE, email: 'hello@visitor.je' },
+      contact: { name: 'Guide.je', url: SITE, email: 'hello@guide.je' },
     },
     servers: [{ url: `${SITE}/api/v1` }],
     externalDocs: { url: `${SITE}/llms.txt` },
