@@ -88,7 +88,7 @@ export function ProofPage({ subject, copy, picture, onFit }: { subject: ProofSub
  * whole sentences the frame takes; our editors write the printed words,
  * so this shows the shape, not the final wording.
  */
-export function GuidePreview({ venue, picture, sample, onCapacity, as }: { venue: GuideVenue; picture: string; sample?: string; onCapacity?: (chars: number) => void; as?: PreviewSize }) {
+export function GuidePreview({ venue, picture, sample, onCapacity, as, n = 1, beside }: { venue: GuideVenue; picture: string; sample?: string; onCapacity?: (chars: number) => void; as?: PreviewSize; /** The page number: even is a left-hand page. */ n?: number; /** What else is on the page, placed by its own styles. */ beside?: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [fonts, setFonts] = useState(false);
   useLayoutEffect(() => {
@@ -121,7 +121,7 @@ export function GuidePreview({ venue, picture, sample, onCapacity, as }: { venue
     );
   return (
     <div ref={ref} className="guide-proof">
-      <Frame page={{ section, body }} n={1} />
+      <Frame page={{ section, body: <>{body}{beside}</> }} n={n} />
     </div>
   );
 }

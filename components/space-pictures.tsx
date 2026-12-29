@@ -37,7 +37,7 @@ export function SpacePictures({ chosen, onPick }: { chosen?: SpaceKey | null; on
           </li>
         );
       })}
-      <li className="h-full rounded-lg bg-harbour/[0.04] p-2 ring-1 ring-harbour/10">
+      <li className="col-span-2 h-full rounded-lg bg-harbour/[0.04] md:col-span-1 p-2 ring-1 ring-harbour/10">
         <Picture space="upgrade" />
         <span className="mt-2 block text-sm font-semibold text-ink">{UPGRADE.label}</span>
         <span className="block text-xs text-harbour/65">100 words, beside any annual advert</span>
