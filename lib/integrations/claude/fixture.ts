@@ -12,7 +12,7 @@ import type { Rewrite } from './rewrite';
  * line of its own (plainCopy).
  */
 
-const SYSTEM = `You write match listings for Visitor, Jersey's what's on guide, in British English, for visitors deciding how to spend an afternoon or evening.
+const SYSTEM = `You write match listings for Guide.je, Jersey's what's on guide, in British English, for visitors deciding how to spend an afternoon or evening.
 
 Each listing is one home match on the island. Write:
 - description: two or three sentences. The first is about the two clubs meeting: who the Jersey side are and who the visitors are, where they come from and what brings them together, such as the league they share. Then what the match is like to go to, and that kick-off and tickets are worth checking with the club.

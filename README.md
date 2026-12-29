@@ -1,4 +1,4 @@
-# Visitor
+# Guide.je
 
 Listings and publication builder for the official Jersey visitor guide and
 map: What's On and the venues that host it, drawn from Visit Jersey's
@@ -57,7 +57,7 @@ finds an `/admin` URL gets a 404. An address Supabase has not confirmed
 never matches an account, so a self-made sign-up with somebody else's
 address gets nothing. Forgotten passwords go by Supabase's own email.
 
-Visitor has its own Supabase project, separate from factoryOS. On it:
+Guide.je has its own Supabase project, separate from factoryOS. On it:
 
 - add `<NEXT_PUBLIC_APP_URL>/auth/callback` to Auth → URL Configuration →
   Redirect URLs, or Google sign-in and password reset return to the wrong place;

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const env = { RESEND_API_KEY: undefined as string | undefined, EMAIL_FROM: 'Visitor <hello@visitor.je>', NEXT_PUBLIC_APP_URL: 'https://visitor.je' };
+const env = { RESEND_API_KEY: undefined as string | undefined, EMAIL_FROM: 'Guide.je <hello@visitor.je>', NEXT_PUBLIC_APP_URL: 'https://guide.je' };
 vi.mock('@/lib/env', () => ({ env }));
 
 afterEach(() => {
@@ -26,16 +26,16 @@ describe('emails', () => {
     expect(e.text).toContain('<img src=x onerror=alert(1)>');
     expect(e.subject).not.toMatch(/[\r\n]/);
     expect(e.replyTo).toBe('sam@example.com');
-    expect(e.html).toContain('https://visitor.je/admin/claims');
+    expect(e.html).toContain('https://guide.je/admin/claims');
   });
 
   it('puts the invite link behind the button and in the text', async () => {
     const { inviteEmail } = await import('@/lib/email/templates');
-    const e = inviteEmail({ name: 'Sam Le Brun', businessName: 'Jersey Arts Centre', staff: false, link: 'https://visitor.je/invite/abc', reason: 'Your claim for Jersey Arts Centre is approved.' });
-    expect(e.subject).toBe('Look after Jersey Arts Centre on Visitor');
+    const e = inviteEmail({ name: 'Sam Le Brun', businessName: 'Jersey Arts Centre', staff: false, link: 'https://guide.je/invite/abc', reason: 'Your claim for Jersey Arts Centre is approved.' });
+    expect(e.subject).toBe('Look after Jersey Arts Centre on Guide.je');
     expect(e.text).toContain('Hello Sam,');
-    expect(e.text).toContain('https://visitor.je/invite/abc');
-    expect(e.html).toContain('href="https://visitor.je/invite/abc"');
+    expect(e.text).toContain('https://guide.je/invite/abc');
+    expect(e.html).toContain('href="https://guide.je/invite/abc"');
   });
 
   it('sends nothing without a key', async () => {
@@ -55,7 +55,7 @@ describe('emails', () => {
     const [url, init] = fetch.mock.calls[0]!;
     expect(url).toBe('https://api.resend.com/emails');
     expect(init.headers.authorization).toBe('Bearer re_test');
-    expect(JSON.parse(init.body)).toMatchObject({ from: 'Visitor <hello@visitor.je>', to: ['a@b.c'], reply_to: 'r@b.c' });
+    expect(JSON.parse(init.body)).toMatchObject({ from: 'Guide.je <hello@visitor.je>', to: ['a@b.c'], reply_to: 'r@b.c' });
     expect(await sendEmail({ to: 'a@b.c', subject: 's', text: 't', html: 'h' })).toBe(false);
   });
 });

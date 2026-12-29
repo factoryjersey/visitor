@@ -19,7 +19,7 @@ export function shell(inner: string, below = ''): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;padding:32px">
 <tr><td>
-<p style="margin:0 0 4px;font-size:26px;font-weight:bold;color:#0f2a44;letter-spacing:-0.5px">Visitor</p>
+<p style="margin:0 0 4px;font-size:26px;font-weight:bold;color:#0f2a44;letter-spacing:-0.5px">Guide.je</p>
 <p style="margin:0 0 28px;font-family:Georgia,serif;font-style:italic;font-size:13px;color:#777">Jersey’s What’s On Guide</p>
 ${inner}
 </td></tr></table>
@@ -34,7 +34,7 @@ export const button = (b: { label: string; href: string }) =>
 /** Paragraphs in, an email out: the text as given, the HTML with a button for the link that matters, or for each. */
 function compose(subject: string, paragraphs: string[], link?: { label: string; href: string } | { label: string; href: string }[], footnote?: string): Omit<Email, 'to'> {
   const links = link ? [link].flat() : [];
-  const text = [...paragraphs, ...links.map((l) => `${l.label}: ${l.href}`), footnote, '—\nVisitor, Jersey’s What’s On Guide\n' + site()]
+  const text = [...paragraphs, ...links.map((l) => `${l.label}: ${l.href}`), footnote, '—\nGuide.je, Jersey’s What’s On Guide\n' + site()]
     .filter(Boolean)
     .join('\n\n');
   const p = (t: string) => `<p style="margin:0 0 16px;line-height:1.55">${esc(t).replace(/\n/g, '<br>')}</p>`;
@@ -51,7 +51,7 @@ export function subscribeConfirmEmail(input: { link: string }) {
   return compose(
     'Confirm your weekly What’s On email',
     [
-      'Thank you for signing up to Visitor’s weekly email: what’s on in Jersey in the coming week, every Thursday morning.',
+      'Thank you for signing up to Guide.je’s weekly email: what’s on in Jersey in the coming week, every Thursday morning.',
       'Confirm it is you with the button below, and the next one is yours.',
     ],
     { label: 'Yes, send me the weekly email', href: input.link },
@@ -62,10 +62,10 @@ export function subscribeConfirmEmail(input: { link: string }) {
 export function inviteEmail(input: { name: string | null; businessName: string | null; staff: boolean; link: string; reason?: string }) {
   const hello = input.name ? `Hello ${input.name.split(' ')[0]},` : 'Hello,';
   const what = input.staff
-    ? 'You have been invited to help run Visitor, Jersey’s What’s On Guide.'
-    : `You have been invited to look after ${input.businessName ?? 'your business'}’s listings on Visitor, Jersey’s What’s On Guide: keep your details right and add what you have coming up.`;
+    ? 'You have been invited to help run Guide.je, Jersey’s What’s On Guide.'
+    : `You have been invited to look after ${input.businessName ?? 'your business'}’s listings on Guide.je, Jersey’s What’s On Guide: keep your details right and add what you have coming up.`;
   return compose(
-    input.staff ? 'Your invitation to Visitor' : `Look after ${input.businessName ?? 'your listings'} on Visitor`,
+    input.staff ? 'Your invitation to Guide.je' : `Look after ${input.businessName ?? 'your listings'} on Guide.je`,
     [hello, ...(input.reason ? [input.reason] : []), what, 'Set up your account with the button below. You can sign in with Google or choose a password.'],
     { label: 'Set up my account', href: input.link },
     'The link works once, for 14 days. If you were not expecting this, you can ignore it.',
@@ -78,8 +78,8 @@ export function claimReceivedEmail(input: { name: string; listingTitle: string |
     [
       `Hello ${input.name.split(' ')[0]},`,
       input.listingTitle
-        ? `Thank you for claiming ${input.listingTitle} on Visitor. We check every claim, usually within two working days, and will email you when it is done.`
-        : 'Thank you for asking to list with Visitor. We check every request, usually within two working days, and will email you when your account is ready.',
+        ? `Thank you for claiming ${input.listingTitle} on Guide.je. We check every claim, usually within two working days, and will email you when it is done.`
+        : 'Thank you for asking to list with Guide.je. We check every request, usually within two working days, and will email you when your account is ready.',
       'There is nothing more to do for now.',
     ],
   );
@@ -121,7 +121,7 @@ export function claimRejectedEmail(input: { name: string; listingTitle: string |
       `Hello ${input.name.split(' ')[0]},`,
       input.listingTitle
         ? `Thank you for claiming ${input.listingTitle}. We were not able to confirm that it is yours, so we have not handed it over.`
-        : 'Thank you for asking to list with Visitor. We have not been able to set up an account from your request.',
+        : 'Thank you for asking to list with Guide.je. We have not been able to set up an account from your request.',
       'If you think we have got this wrong, reply to this email and tell us a little more, for example a way we can check you run it.',
     ],
   );
@@ -157,7 +157,7 @@ export function checkListingEmail(input: { names: string[]; link: string }) {
     `Check your listing: ${what}`,
     [
       'Hello,',
-      `Here is your link to sign in and check ${what} on Visitor and in the Visitor Guide. No password needed.`,
+      `Here is your link to sign in and check ${what} on Guide.je and in the Visitor Guide. No password needed.`,
       'Look over your picture, contact details, opening times and words. If something is wrong, change it there and send it to us: we check every change before it goes live.',
     ],
     { label: 'Check my listing', href: input.link },

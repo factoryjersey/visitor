@@ -26,7 +26,7 @@ export default async function ListPage({ searchParams }: { searchParams: SearchP
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">For venues, organisers and tour operators</p>
-      <h1 className="mt-2 font-display text-3xl font-bold text-ink md:text-4xl">Get your listings on Visitor</h1>
+      <h1 className="mt-2 font-display text-3xl font-bold text-ink md:text-4xl">Get your listings on Guide.je</h1>
       <p className="mt-3 max-w-2xl leading-relaxed text-harbour/80">
         Listing is free. Claim your venue, event or tour and you can keep its details right, add new events and dates as you plan them, and give
         your team access. We check everything before it goes live.

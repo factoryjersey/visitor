@@ -38,7 +38,7 @@ export function SiteHeader() {
   return (
     <header className="relative z-30 border-b border-harbour/10 bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-4">
-        <Link href="/" aria-label="Visitor.je, Jersey’s What’s On Guide: home" className="-ml-1 block">
+        <Link href="/" aria-label="Guide.je, Jersey’s What’s On Guide: home" className="-ml-1 block">
           <Wordmark />
         </Link>
 

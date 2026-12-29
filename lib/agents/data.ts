@@ -12,8 +12,8 @@ import { upcomingDates, webWhen } from '@/lib/domain/web-dates';
  */
 
 export const SITE = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://guide.je').replace(/\/$/, '');
-export const SITE_NAME = 'Visitor';
-export const SITE_TITLE = 'Visitor: Jersey’s What’s On Guide';
+export const SITE_NAME = 'Guide.je';
+export const SITE_TITLE = 'Guide.je: Jersey’s What’s On Guide';
 export const SITE_ABOUT =
   'Guide.je is the website of the official Visit Jersey Visitor Guide, printed four times a year. It lists what is on in Jersey, Channel Islands: events, tours and experiences, venues and organisers, gathered daily from Visit Jersey, the island’s theatres, Eventbrite, the Jersey Charities diary and the clubs, and checked by the guide’s editors.';
 

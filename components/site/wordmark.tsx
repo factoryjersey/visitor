@@ -7,7 +7,7 @@ const SIZE = { header: 'h-[4.5rem] md:h-[5.25rem]', footer: 'h-[4.125rem]' } as 
 export function Wordmark({ tone = 'dark', size = 'header' }: { tone?: 'dark' | 'grey'; size?: keyof typeof SIZE }) {
   return (
     <img
-      src={tone === 'grey' ? '/visitor-logo-grey.svg' : '/visitor-logo.svg'}
+      src={tone === 'grey' ? '/guide-logo-grey.svg' : '/guide-logo.svg'}
       alt="Guide.je, Jersey’s What’s On Guide"
       width={284}
       height={113}

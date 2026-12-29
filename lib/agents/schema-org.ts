@@ -14,10 +14,10 @@ export const organisation = () => ({
     {
       '@type': 'Organization',
       '@id': ORG_ID,
-      name: 'Visitor',
-      alternateName: ['Visitor.je', 'Visit Jersey Visitor Guide', 'Jersey Visitor Guide'],
+      name: 'Guide.je',
+      alternateName: ['Visit Jersey Visitor Guide', 'Jersey Visitor Guide'],
       url: SITE,
-      logo: `${SITE}/visitor-logo.svg`,
+      logo: `${SITE}/guide-logo.svg`,
       description: SITE_ABOUT,
       email: 'hello@visitor.je',
       areaServed: { '@type': 'Place', name: 'Jersey, Channel Islands' },
@@ -25,7 +25,7 @@ export const organisation = () => ({
     {
       '@type': 'WebSite',
       '@id': `${SITE}/#website`,
-      name: 'Visitor: Jersey’s What’s On Guide',
+      name: 'Guide.je: Jersey’s What’s On Guide',
       url: SITE,
       inLanguage: 'en-GB',
       publisher: { '@id': ORG_ID },

@@ -79,7 +79,7 @@ export function weeklyEmail(c: WeeklyContent, links: { leave: string; oneClick: 
     ...(highlights.length ? ['DON’T MISS', ...highlights.map((i) => [i.title, meta(i, true), i.summary, i.href].filter(Boolean).join('\n'))] : []),
     ...days.map(([day, items]) => [longDay(day).toUpperCase(), ...items.map((i) => [i.title, meta(i), i.href].filter(Boolean).join('\n'))].join('\n\n')),
     more > 0 ? `And ${more} more this week: ${all}` : `Everything on this week: ${all}`,
-    `—\nVisitor, Jersey’s What’s On Guide\n${site()}\n\nYou signed up for the weekly email. To stop it: ${links.leave}`,
+    `—\nGuide.je, Jersey’s What’s On Guide\n${site()}\n\nYou signed up for the weekly email. To stop it: ${links.leave}`,
   ].join('\n\n');
 
   const h2 = (t: string) => `<p style="margin:28px 0 12px;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#cd1316">${esc(t)}</p>`;
@@ -101,7 +101,7 @@ ${highlights.length ? h2('Don’t miss') + highlights.map(big).join('\n') : ''}
 ${days.map(([day, items]) => `${h2(longDay(day))}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${items.map(row).join('\n')}</table>`).join('\n')}
 <p style="margin:24px 0 0"><a href="${esc(all)}" style="display:inline-block;background:#cd1316;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:4px">${more > 0 ? `${more} more this week` : 'Everything on this week'}</a></p>`;
 
-  const below = `<p style="margin:8px 0 0;font-size:12px;color:#999;line-height:1.5">You signed up for Visitor’s weekly email. <a href="${esc(links.leave)}" style="color:#999">Unsubscribe</a></p>`;
+  const below = `<p style="margin:8px 0 0;font-size:12px;color:#999;line-height:1.5">You signed up for Guide.je’s weekly email. <a href="${esc(links.leave)}" style="color:#999">Unsubscribe</a></p>`;
 
   return {
     subject,
