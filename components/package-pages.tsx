@@ -22,7 +22,7 @@ export function Sheet({ across = 1, children }: { across?: 1 | 2; children: Reac
     return () => watch.disconnect();
   }, [across]);
   return (
-    <div ref={ref} className="w-full overflow-hidden bg-white shadow-md ring-1 ring-harbour/15" style={{ aspectRatio: `${115 * across} / 165` }}>
+    <div ref={ref} className="w-full overflow-hidden bg-white shadow-[0_0_18px_rgb(15_42_68/0.2)] ring-1 ring-harbour/15" style={{ aspectRatio: `${115 * across} / 165` }}>
       <div style={{ zoom: zoom ?? 0.5, visibility: zoom ? undefined : 'hidden' }}>{children}</div>
     </div>
   );
@@ -35,21 +35,6 @@ const ADVERT: Partial<Record<SpacePrice['space'], CSSProperties>> = {
   full: { left: '6mm', top: '4mm', width: '103mm', height: '157mm', background: '#b23088' },
   dps: { inset: 0, background: 'linear-gradient(90deg, #475ba9 49.6%, #34468c 50%, #475ba9 50.4%)' },
 };
-
-/** Where other places' entries fill the page around theirs: from the left, and the row of the guide's grid of four. */
-const OTHERS: Record<'quarter' | 'three-quarters', [left: number, row: number][]> = {
-  quarter: [[12, 1], [61.4, 1], [12, 2], [12, 3]],
-  'three-quarters': [[7.9, 3], [57.3, 3]],
-};
-
-function Others({ size }: { size: keyof typeof OTHERS }) {
-  return OTHERS[size].map(([left, row]) => (
-    <div key={`${left}-${row}`} aria-hidden="true" className="absolute space-y-[1.8mm] border-t border-stone-300 pt-[2mm]" style={{ left: `${left}mm`, top: `${11.6 + row * 36}mm`, width: '45.5mm', height: '34mm' }}>
-      <div className="h-[2.4mm] w-1/2 bg-stone-200" />
-      {[96, 100, 92, 98, 60].map((w) => <div key={w} className="h-[1.5mm] bg-stone-100" style={{ width: `${w}%` }} />)}
-    </div>
-  ));
-}
 
 function Advert({ space }: { space: SpacePrice['space'] }) {
   return (
@@ -72,7 +57,7 @@ const page = 'w-full md:w-60 lg:w-[17rem]';
 export function PackagePages({ venue, picture, sample, size, price, onCapacity }: { venue: GuideVenue; picture: string; sample: string; size: 'quarter' | 'half' | 'three-quarters' | 'full'; price: SpacePrice; onCapacity: (chars: number) => void }) {
   const together = size === 'quarter' || size === 'half';
   const entry = (
-    <GuidePreview venue={venue} picture={picture} sample={sample} onCapacity={onCapacity} as={size} n={together ? 1 : 2} beside={<>{size !== 'half' && size !== 'full' && <Others size={size} />}{together && <Advert space={price.space} />}</>} />
+    <GuidePreview venue={venue} picture={picture} sample={sample} onCapacity={onCapacity} as={size} n={together ? 1 : 2} beside={together ? <Advert space={price.space} /> : undefined} />
   );
   if (together)
     return (

@@ -121,9 +121,37 @@ export function GuidePreview({ venue, picture, sample, onCapacity, as, n = 1, be
     );
   return (
     <div ref={ref} className="guide-proof">
-      <Frame page={{ section, body: <>{body}{beside}</> }} n={n} />
+      <Frame page={{ section, body: <>{body}<Others size={size} left={n % 2 === 0} advert={!!beside} />{beside}</> }} n={n} />
     </div>
   );
+}
+
+/** How many of the grid's rows an entry takes, across both columns; the listing boxes take one of the two columns. */
+const ROWS: Record<PreviewSize, number> = { sixteenth: 1, eighth: 1, quarter: 1, half: 2, 'three-quarters': 3, full: 4 };
+
+/**
+ * The rest of the page, greyed out: the other places' listings that fill
+ * the grid round this entry, so its size reads against them. Placed as
+ * .gp-grid8 and .gp-grid16 are (app/globals.css). An advert sharing the
+ * page takes the bottom right quarter, or the half under a half.
+ */
+function Others({ size, left, advert }: { size: PreviewSize; left: boolean; advert: boolean }) {
+  const small = size === 'sixteenth';
+  const [rows, pitch] = small ? [8, 17.925] : [4, 36];
+  const box = small || size === 'eighth';
+  const cells: [row: number, column: number][] = [];
+  for (let row = 0; row < rows; row++)
+    for (let column = 0; column < 2; column++) {
+      if (row < ROWS[size] && (!box || column === 0)) continue;
+      if (advert && (size === 'half' || (row >= 2 && column === 1))) continue;
+      cells.push([row, column]);
+    }
+  return cells.map(([row, column]) => (
+    <div key={`${row}-${column}`} aria-hidden="true" className={`absolute border-t border-stone-300 ${small ? 'space-y-[1.3mm] pt-[1.4mm]' : 'space-y-[1.8mm] pt-[2mm]'}`} style={{ left: `${(left ? 7.9 : 12) + column * 49.4}mm`, top: `${11.6 + row * pitch}mm`, width: '45.5mm' }}>
+      <div className={`w-1/2 bg-stone-200 ${small ? 'h-[2mm]' : 'h-[2.4mm]'}`} />
+      {(small ? [96, 100, 60] : [96, 100, 92, 98, 60]).map((w) => <div key={w} className={`bg-stone-100 ${small ? 'h-[1.4mm]' : 'h-[1.5mm]'}`} style={{ width: `${w}%` }} />)}
+    </div>
+  ));
 }
 
 /** The sizes a venue's entry can be shown at, smallest first. */

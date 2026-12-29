@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { answerProof, confirmListing, draftWords, saveVenueDetails } from '@/app/proof/actions';
 import type { ListingWords } from '@/lib/integrations/claude/listing-words';
 import { GuidePreview, type PreviewSize } from '@/components/guide/proof-page';
+import { Sheet } from '@/components/package-pages';
 import { BookSpace } from '@/components/book-space';
 import { SpaceOptions } from '@/components/space-options';
 import { ProofArtwork, artworkFields, keyFields, type ArtworkAnswer } from '@/components/proof-artwork';
@@ -302,7 +303,7 @@ export function VenueEditor(props: {
       <section className="border-t border-harbour/10 pt-8">
         <h2 className="font-display text-2xl font-semibold text-ink">How it will look</h2>
         <p className="mt-1 text-sm text-harbour/65">As you change the form above.</p>
-        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,22rem)_auto] [&>*]:min-w-0 [&>*]:overflow-x-auto">
+        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-harbour/60">On the website</p>
             <div className="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-harbour/10">
@@ -323,8 +324,8 @@ export function VenueEditor(props: {
           </div>
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-harbour/60">In the guide{props.booked ? `: ${props.booked}` : props.inGuide === false ? ', if chosen' : ': your listing'}</p>
-            <GuidePreview venue={venue} picture={picture} sample={own} onCapacity={onCapacity} as={booked === 'eighth' ? 'eighth' : undefined} />
-            {!props.booked && <p className="mt-2 max-w-sm text-xs text-harbour/60">{props.inGuide === false ? 'How a free listing would look: we choose which places to feature in each edition.' : 'A free listing, for the places we choose to feature in each edition.'} See the bigger entries below.</p>}
+            <div className="max-w-[115mm]"><Sheet><GuidePreview venue={venue} picture={picture} sample={own} onCapacity={onCapacity} as={booked === 'eighth' ? 'eighth' : undefined} /></Sheet></div>
+            {!props.booked && <p className="mt-4 max-w-sm text-xs text-harbour/60">{props.inGuide === false ? 'How a free listing would look: we choose which places to feature in each edition.' : 'A free listing, for the places we choose to feature in each edition.'} See the bigger entries below.</p>}
           </div>
         </div>
       </section>
