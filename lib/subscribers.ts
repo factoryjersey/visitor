@@ -64,7 +64,7 @@ export async function subscribe(rawEmail: string, source: string): Promise<Subsc
   return { ok: true };
 }
 
-/** From the link in the confirmation email. Only a pending address is confirmed: an old link does not undo leaving. */
+/** From the button on the page the confirmation email links to. Only a pending address is confirmed: an old link does not undo leaving. */
 export async function confirmSubscription(token: string): Promise<Subscriber['status'] | null> {
   if (!token) return null;
   const [done] = await db
