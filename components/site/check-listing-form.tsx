@@ -1,14 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
+import { useActionState } from 'react';
 import { askForLink, type CheckState } from '@/app/(site)/check-your-listing/actions';
+import { useStarted } from './use-started';
 
 const claim = <Link href="/list" className="font-semibold text-sea underline hover:text-brand">find your business and claim it</Link>;
 
 export function CheckListingForm() {
   const [state, action, pending] = useActionState<CheckState, FormData>(askForLink, null);
-  const [started] = useState(() => String(Date.now()));
+  const started = useStarted();
   if (state?.ok)
     return (
       <div role="status" className="space-y-3 rounded-lg bg-white p-6 text-harbour ring-1 ring-harbour/10">

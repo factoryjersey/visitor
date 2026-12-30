@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { LISTING_KINDS } from '@/lib/db/schema';
 import { submitClaim } from '@/lib/claims';
+import { NOT_LOADED, signupCheck } from '@/lib/domain/signup-check';
 
 export type ClaimState = { ok: true } | { ok: false; errors: Record<string, string>; message?: string; values: Record<string, string> } | null;
 
@@ -27,8 +28,9 @@ export async function submitClaimAction(_prev: ClaimState, form: FormData): Prom
   const values = Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === 'string')) as Record<string, string>;
 
   // A field people never see, and a clock: what fills the first or beats the second is not a person.
-  const started = Number(values.started);
-  if (values.website_url || !started || Date.now() - started < MIN_SECONDS * 1000) return { ok: true };
+  const check = signupCheck({ trap: values.website_url, started: values.started, now: Date.now(), minSeconds: MIN_SECONDS });
+  if (check === 'bot') return { ok: true };
+  if (check === 'no-script') return { ok: false, errors: {}, message: NOT_LOADED, values };
 
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {

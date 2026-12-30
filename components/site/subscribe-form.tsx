@@ -1,7 +1,8 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState } from 'react';
 import { subscribeAction, type SubscribeState } from '@/app/(site)/subscribe/actions';
+import { useStarted } from './use-started';
 
 /**
  * An email address and a button, for the weekly email: the same form in
@@ -9,10 +10,7 @@ import { subscribeAction, type SubscribeState } from '@/app/(site)/subscribe/act
  */
 export function SubscribeForm({ source, autoFocus }: { source: 'popover' | 'page' | 'footer'; autoFocus?: boolean }) {
   const [state, action, pending] = useActionState<SubscribeState, FormData>(subscribeAction, null);
-  // Set in the browser, never in the page's HTML: the bot of December 2026 read the page, ran none of
-  // its scripts, and sent back whatever the form held.
-  const [started, setStarted] = useState('');
-  useEffect(() => setStarted(String(Date.now())), []);
+  const started = useStarted();
   if (state?.ok) {
     return (
       <div role="status" className="text-harbour">

@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { signupCheck } from '@/lib/domain/signup-check';
+import { NOT_LOADED, signupCheck } from '@/lib/domain/signup-check';
 import { confirmSubscription, subscribe, unsubscribe } from '@/lib/subscribers';
 
 export type SubscribeState = { ok: true } | { ok: false; error: string; email: string } | null;
@@ -17,7 +17,7 @@ export async function subscribeAction(_prev: SubscribeState, form: FormData): Pr
   const check = signupCheck({ trap: form.get('website_url'), started: form.get('started'), now: Date.now() });
   // A bot is told all is well. A form whose scripts did not run may be a person's, so they are told.
   if (check === 'bot') return { ok: true };
-  if (check === 'no-script') return { ok: false, error: 'The form had not finished loading. Please reload the page and try again.', email };
+  if (check === 'no-script') return { ok: false, error: NOT_LOADED, email };
 
   const parsed = schema.safeParse({ email, source: form.get('source') });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Check your email address', email };

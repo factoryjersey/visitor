@@ -1,8 +1,9 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState } from 'react';
 import { submitClaimAction, type ClaimState } from '@/app/(site)/claim/actions';
 import type { ListingKind } from '@/lib/db/schema';
+import { useStarted } from './use-started';
 
 const input = 'mt-1 w-full rounded-md border border-harbour/20 bg-white px-3 py-2 text-sm text-ink outline-none transition focus:border-sea focus:ring-2 focus:ring-sea/20';
 const label = 'block text-xs font-semibold uppercase tracking-wide text-harbour/60';
@@ -10,7 +11,7 @@ const label = 'block text-xs font-semibold uppercase tracking-wide text-harbour/
 /** Claim a listing (kind and id given), or ask to list something new (neither). */
 export function ClaimForm({ kind, listingId, submitLabel }: { kind?: ListingKind; listingId?: string; submitLabel: string }) {
   const [state, action, pending] = useActionState<ClaimState, FormData>(submitClaimAction, null);
-  const [started] = useState(() => String(Date.now()));
+  const started = useStarted();
 
   if (state?.ok) {
     return (

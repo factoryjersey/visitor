@@ -10,6 +10,7 @@ describe('who is signing up', () => {
   it('catches a filled trap and a form sent too fast', () => {
     expect(signupCheck({ trap: 'http://x', started: String(now - 5000), now })).toBe('bot');
     expect(signupCheck({ trap: '', started: String(now - 500), now })).toBe('bot');
+    expect(signupCheck({ trap: '', started: String(now - 2500), now, minSeconds: 3 })).toBe('bot');
   });
   it('notices a form whose scripts never ran', () => {
     expect(signupCheck({ trap: '', started: '', now })).toBe('no-script');
