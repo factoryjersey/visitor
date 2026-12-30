@@ -302,6 +302,13 @@
       "when": 1798490000000,
       "tag": "0042_space_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798636200000,
+      "tag": "0043_lock_subscribers",
+      "breakpoints": true
     }
   ]
 }

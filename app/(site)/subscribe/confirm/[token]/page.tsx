@@ -1,13 +1,35 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { confirmSubscription } from '@/lib/subscribers';
+import { confirmAction } from '@/app/(site)/subscribe/actions';
+import { subscriberByToken } from '@/lib/subscribers';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Confirm the weekly email', robots: { index: false } };
 
-/** The link in the confirmation email. Opening it is the confirming. */
+/**
+ * The link in the confirmation email. A button, not the link itself:
+ * company mail systems open every link in an email to check it, and in
+ * December 2026 that confirmed 25 people who had never signed up.
+ */
 export default async function ConfirmPage({ params }: { params: Promise<{ token: string }> }) {
-  const status = await confirmSubscription(decodeURIComponent((await params).token));
+  const token = decodeURIComponent((await params).token);
+  const found = await subscriberByToken(token);
+  const status = found?.status ?? null;
+
+  if (found && status === 'pending') {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16">
+        <h1 className="font-display text-3xl font-bold text-ink">One last click</h1>
+        <p className="mt-3 leading-relaxed text-harbour/80">Press the button and we will send What’s On to {found.email} every Thursday morning.</p>
+        <form action={confirmAction} className="mt-8">
+          <input type="hidden" name="token" value={token} />
+          <button type="submit" className="rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-harbour">
+            Yes, sign me up
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   const [heading, body] =
     status === 'subscribed'

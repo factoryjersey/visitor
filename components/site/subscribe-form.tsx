@@ -1,7 +1,8 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState } from 'react';
 import { subscribeAction, type SubscribeState } from '@/app/(site)/subscribe/actions';
+import { useStarted } from './use-started';
 
 /**
  * An email address and a button, for the weekly email: the same form in
@@ -9,7 +10,7 @@ import { subscribeAction, type SubscribeState } from '@/app/(site)/subscribe/act
  */
 export function SubscribeForm({ source, autoFocus }: { source: 'popover' | 'page' | 'footer'; autoFocus?: boolean }) {
   const [state, action, pending] = useActionState<SubscribeState, FormData>(subscribeAction, null);
-  const [started] = useState(() => String(Date.now()));
+  const started = useStarted();
   if (state?.ok) {
     return (
       <div role="status" className="text-harbour">

@@ -164,6 +164,9 @@ morning (`subscribers`, `lib/subscribers.ts`, `lib/newsletter.ts`):
   shown while `RESEND_API_KEY` is unset, as nothing could confirm it.
 - **Double opt-in.** A new address is `pending` and gets one email
   asking to confirm; only `subscribed` addresses get the weekly email.
+  The email's link opens a page with a button, as link checkers open
+  every link. The form needs JavaScript: a script-less bot signed up
+  some 260 strangers in December 2026.
   Asking again within ten minutes sends nothing more, and past 200
   confirmations in an hour we stop and say to try later (a bot feeding
   the form). Whether an address was already on the list is never said.
