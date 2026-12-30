@@ -24,7 +24,7 @@ export function ClaimDecision(props: {
 
   if (state && 'done' in state) {
     if (state.done === 'rejected') return <p className="text-sm text-stone-500">Turned down{state.emailed ? ' and told by email' : ''}.</p>;
-    const subject = encodeURIComponent('Your Visitor listing');
+    const subject = encodeURIComponent('Your Guide.je listing');
     const body = state.invite
       ? encodeURIComponent(`Hello,\n\nYour claim has been approved. Set up your account here to update your listing and add what you have coming up:\n\n${state.invite.link}\n\nThe link works once, for 14 days.\n\nVisitor`)
       : '';

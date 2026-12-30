@@ -143,7 +143,7 @@ export async function markdownFor(segments: string[]): Promise<string | null> {
     return page(
       'List your venue, event or tour',
       '/list',
-      'Listing on Visitor and in the printed Visit Jersey Visitor Guide is free. Venues, organisers and tour operators can claim a listing already on the site, or ask to add their own; the guide’s editors check every request. Claimed listings can be kept up to date and new dates added from an account.',
+      'Listing on Guide.je and in the printed Visit Jersey Visitor Guide is free. Venues, organisers and tour operators can claim a listing already on the site, or ask to add their own; the guide’s editors check every request. Claimed listings can be kept up to date and new dates added from an account.',
       `\nStart here: ${SITE}/list`,
     );
   }

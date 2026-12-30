@@ -17,12 +17,12 @@ One Railway project, `visitor`, with:
 | `NEXT_PUBLIC_SUPABASE_URL` | visitor's own Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | its anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | its service role key; needed to accept an invite with a password, and for picture uploads to the `listing-images` storage bucket. Secret. |
-| `NEXT_PUBLIC_APP_URL` | the public URL: `https://visitor.je` (www.visitor.je redirects there) |
+| `NEXT_PUBLIC_APP_URL` | the public URL: `https://guide.je` (visitor.je, www.visitor.je and www.guide.je redirect there) |
 | `SUPERADMIN_EMAILS` | e.g. `ben@factory.je`: becomes superadmin on first sign-in. Everyone else is invited. |
 | `ANTHROPIC_API_KEY` | optional: puts providers' and imported copy in the third person; on `import`, also writes the guide snippets, the club fixtures' copy, and checks event pictures for text |
 | `RESEND_API_KEY` | optional: sends invites, claim emails and the weekly What's On email (Resend, with visitor.je verified). Without it the front page does not offer the weekly email. |
 | `PEXELS_API_KEY` | optional, on `import`: stock pictures for listings with none come from Pexels; without it, Openverse public-domain photos |
-| `EMAIL_FROM` | optional, default `Visitor <hello@visitor.je>` |
+| `EMAIL_FROM` | optional, default `Guide.je <hello@visitor.je>` |
 | `STAFF_NOTIFY_EMAILS` | optional, comma-separated: who hears about new claims (default every staff account) |
 
 Railway no longer reads `railway.json` (config as code is deprecated), so
@@ -51,7 +51,7 @@ With a Railway API token in `RAILWAY_API_TOKEN`:
 ```bash
 railway init --name visitor
 railway add --database postgres
-railway add --service web --repo basicmammal/visitor
+railway add --service web --repo factoryjersey/visitor
 railway variables --service web \
   --set 'DATABASE_URL=${{Postgres.DATABASE_URL}}' \
   --set NEXT_PUBLIC_SUPABASE_URL=... \

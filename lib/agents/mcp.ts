@@ -10,7 +10,7 @@ import { GENRES } from '@/lib/domain/genre';
  * stream, which the transport allows.
  */
 
-export const SERVER_INFO = { name: 'visitor-je', title: 'Visitor: Jersey’s What’s On Guide', version: '1.0.0', websiteUrl: SITE };
+export const SERVER_INFO = { name: 'guide-je', title: 'Guide.je: Jersey’s What’s On Guide', version: '1.0.0', websiteUrl: SITE };
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 export const INSTRUCTIONS = `${SITE_ABOUT} Use search_events for what is on (by words, days, kind or venue) and search_tours for tours and experiences; get_event and get_tour give one listing in full. Dates are in Jersey time. Link people to each listing's url.`;

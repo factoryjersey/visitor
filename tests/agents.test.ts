@@ -18,7 +18,7 @@ describe('MCP server', () => {
   it('agrees a protocol version, offering its own when the client’s is unknown', async () => {
     const known = (await handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } })) as { result: { protocolVersion: string; serverInfo: { name: string } } };
     expect(known.result.protocolVersion).toBe('2025-06-18');
-    expect(known.result.serverInfo.name).toBe('visitor-je');
+    expect(known.result.serverInfo.name).toBe('guide-je');
     const unknown = (await handle({ jsonrpc: '2.0', id: 2, method: 'initialize', params: { protocolVersion: '1999-01-01' } })) as { result: { protocolVersion: string } };
     expect(unknown.result.protocolVersion).toBe('2025-11-25');
   });
@@ -48,7 +48,7 @@ describe('MCP server', () => {
 
 describe('schema.org', () => {
   const e = {
-    slug: 'jersey-rfc-v-oundle-2026', url: 'https://visitor.je/whats-on/jersey-rfc-v-oundle-2026', title: 'Jersey RFC v Oundle', summary: 'A league match.', description: null,
+    slug: 'jersey-rfc-v-oundle-2026', url: 'https://guide.je/whats-on/jersey-rfc-v-oundle-2026', title: 'Jersey RFC v Oundle', summary: 'A league match.', description: null,
     kinds: ['Sports'], when: 'Saturday 7 November', next: '2026-11-07', dates: [{ date: '2026-11-07', start: '15:15', end: null }], occurrence: 'one-off' as const,
     venue: 'Jersey Rugby Club', venueUrl: null, parish: 'St Peter', address: 'La Rue des Landes, St Peter', price: null, free: false, fromPricePence: null, toPricePence: null,
     organiser: 'Jersey RFC', tickets: 'https://jrfc.je/', image: null, lat: null, lon: null,

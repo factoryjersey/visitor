@@ -5,12 +5,14 @@ const config: NextConfig = {
   serverExternalPackages: ['postgres'],
   // A listing's picture comes through a server action; the browser scales it first, but leave room.
   experimental: { serverActions: { bodySizeLimit: '9mb' } },
-  // One address: www.visitor.je points here too, and sends people on to visitor.je.
+  // One address, guide.je. server.mjs sends the old visitor.je and the www. spellings there.
   async redirects() {
     return [
-      { source: '/:path*', has: [{ type: 'host', value: 'www.visitor.je' }], destination: 'https://visitor.je/:path*', permanent: true },
-      // Railway's own address, from old links and Supabase's Site URL: on to visitor.je, query and all.
-      { source: '/:path*', has: [{ type: 'host', value: 'visitor-production-bdb2.up.railway.app' }], destination: 'https://visitor.je/:path*', permanent: false },
+      // Railway's own address, from old links and Supabase's Site URL: on to guide.je, query and all.
+      { source: '/:path*', has: [{ type: 'host', value: 'visitor-production-bdb2.up.railway.app' }], destination: 'https://guide.je/:path*', permanent: false },
+      // The logo's old file names, which other sites and search engines may hold.
+      { source: '/visitor-logo.svg', destination: '/guide-logo.svg', permanent: true },
+      { source: '/visitor-logo-grey.svg', destination: '/guide-logo-grey.svg', permanent: true },
     ];
   },
 };

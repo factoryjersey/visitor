@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const env = { RESEND_API_KEY: undefined as string | undefined, EMAIL_FROM: 'Visitor <hello@visitor.je>', NEXT_PUBLIC_APP_URL: 'https://visitor.je' };
+const env = { RESEND_API_KEY: undefined as string | undefined, EMAIL_FROM: 'Guide.je <hello@visitor.je>', NEXT_PUBLIC_APP_URL: 'https://guide.je' };
 vi.mock('@/lib/env', () => ({ env }));
 
 afterEach(() => {
@@ -10,7 +10,7 @@ afterEach(() => {
 
 const item = (over: Partial<import('@/lib/email/weekly').WeeklyItem> = {}): import('@/lib/email/weekly').WeeklyItem => ({
   title: 'Legally Blonde',
-  href: 'https://visitor.je/whats-on/legally-blonde',
+  href: 'https://guide.je/whats-on/legally-blonde',
   image: 'https://img.example/lb.jpg',
   alt: '',
   day: '2026-10-29',
@@ -22,7 +22,7 @@ const item = (over: Partial<import('@/lib/email/weekly').WeeklyItem> = {}): impo
   ...over,
 });
 
-const links = { leave: 'https://visitor.je/subscribe/leave/tok', oneClick: 'https://visitor.je/api/unsubscribe?t=tok' };
+const links = { leave: 'https://guide.je/subscribe/leave/tok', oneClick: 'https://guide.je/api/unsubscribe?t=tok' };
 
 describe('the weekly email', () => {
   it('names the week, within a month and across two', async () => {
@@ -62,17 +62,17 @@ describe('the weekly email', () => {
     expect(e.html).toContain('Rock &amp; &lt;Roll&gt;');
     expect(e.html).not.toContain('<Roll>');
     expect(e.text).toContain('Rock & <Roll>');
-    expect(e.html).toContain('https://visitor.je/whats-on?from=2026-10-29&amp;to=2026-11-04');
-    expect(e.html).toContain('href="https://visitor.je/subscribe/leave/tok"');
-    expect(e.text).toContain('https://visitor.je/subscribe/leave/tok');
-    expect(e.headers).toEqual({ 'List-Unsubscribe': '<https://visitor.je/api/unsubscribe?t=tok>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
+    expect(e.html).toContain('https://guide.je/whats-on?from=2026-10-29&amp;to=2026-11-04');
+    expect(e.html).toContain('href="https://guide.je/subscribe/leave/tok"');
+    expect(e.text).toContain('https://guide.je/subscribe/leave/tok');
+    expect(e.headers).toEqual({ 'List-Unsubscribe': '<https://guide.je/api/unsubscribe?t=tok>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
   });
 
   it('asks a new subscriber to confirm, with the link behind the button and in the text', async () => {
     const { subscribeConfirmEmail } = await import('@/lib/email/templates');
-    const e = subscribeConfirmEmail({ link: 'https://visitor.je/subscribe/confirm/abc' });
-    expect(e.html).toContain('href="https://visitor.je/subscribe/confirm/abc"');
-    expect(e.text).toContain('https://visitor.je/subscribe/confirm/abc');
+    const e = subscribeConfirmEmail({ link: 'https://guide.je/subscribe/confirm/abc' });
+    expect(e.html).toContain('href="https://guide.je/subscribe/confirm/abc"');
+    expect(e.text).toContain('https://guide.je/subscribe/confirm/abc');
   });
 
   it('sends a batch in one request, each email with its own headers', async () => {

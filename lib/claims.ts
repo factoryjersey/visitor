@@ -208,7 +208,7 @@ export async function approveClaim(input: { claimId: string; reviewer: string; b
     role: 'provider',
     businessId: businessId!,
     invitedBy: input.reviewer,
-    reason: title ? `Your claim for ${title} is approved.` : 'Your request to list with Visitor is approved.',
+    reason: title ? `Your claim for ${title} is approved.` : 'Your request to list with Guide.je is approved.',
   });
   if (!made.ok) return { ok: false, error: made.error };
   return { ok: true, invite: { email: made.email, link: made.link }, emailed: made.emailed, businessName, listings };
